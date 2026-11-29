@@ -137,14 +137,15 @@ class MechVrActivity : AppSystemActivity() {
     systemManager.unregisterSystem<LocomotionSystem>()
 
     systemManager.registerSystem(MechLocomotionSystem(rig))
-    systemManager.registerSystem(hands)
-    systemManager.registerSystem(ToolSystem())
     systemManager.registerSystem(WheelMenuSystem())
     val bay = MechBaySystem(this, rig) { rig.apply(scene) }
     systemManager.registerSystem(bay)
     val g = GameSystem(this, rig, bay)
     game = g
     systemManager.registerSystem(g)
+    // hands and tools last, after everything that moves the play space this frame (see RigMotion)
+    systemManager.registerSystem(hands)
+    systemManager.registerSystem(ToolSystem())
   }
 
   override fun onSceneReady() {
@@ -164,6 +165,7 @@ class MechVrActivity : AppSystemActivity() {
     avatar.setShowControllers(false)
     avatar.setShowHands(false)
 
+    Haptics.spatial = spatial
     rig.apply(scene)
     hands.createEntities() // GameSystem builds the hangar and the menu on its first frame
   }
@@ -175,6 +177,7 @@ class MechVrActivity : AppSystemActivity() {
   }
 
   override fun onDestroy() {
+    Haptics.spatial = null
     game?.shutdown()
     Sfx.release()
     super.onDestroy()

@@ -204,7 +204,12 @@ class MechBrain : ScriptHost {
   }
 
   /** Current value of any variable, for lamps and gauges. */
-  fun value(name: String): Float = rt?.num(name)?.toFloat() ?: 0f
+  fun value(name: String): Float {
+    // script variables first, then sensors (heat, hp, ammo_l ...), so gauges and lamps can show either
+    val r = rt
+    if (r != null && r.vars.containsKey(name)) return r.num(name).toFloat()
+    return ((read(name) as? Double) ?: 0.0).toFloat()
+  }
 
   fun update(dt: Float, assembler: MechAssembler, mechPose: Pose) {
     lastDt = dt

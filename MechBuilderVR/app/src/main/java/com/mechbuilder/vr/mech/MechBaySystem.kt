@@ -5,6 +5,7 @@ import com.mechbuilder.vr.Body
 import com.mechbuilder.vr.HandReading
 import com.mechbuilder.vr.PlayerRig
 import com.mechbuilder.vr.Pointer
+import com.mechbuilder.vr.RigMotion
 import com.mechbuilder.vr.Sticks
 import com.mechbuilder.vr.add
 import com.mechbuilder.vr.sub
@@ -135,7 +136,11 @@ class MechBaySystem(
       rebuildBench()
     }
 
+    val poseBeforeDrive = mechPose
     if (inCockpit && BayState.matchMode && !wrecked && panel == null && !seatFx.dark) drive(dt, left, right)
+    // seated, the play space rides with the mech: carry this frame's hand readings along with it
+    val after = mechPose
+    if (inCockpit && poseBeforeDrive != null && after != null && after !== poseBeforeDrive) RigMotion.moved(after * poseBeforeDrive.inverse())
     if (inCockpit && !wrecked) controllerInputs(left, right)
     dashCd = max(0f, dashCd - dt); flareCd = max(0f, flareCd - dt); dashT = max(0f, dashT - dt)
     brain.dashReady = dashCd <= 0f; brain.flaresReady = flareCd <= 0f
@@ -168,7 +173,8 @@ class MechBaySystem(
       if (restart) brain.restart(BayState.blueprint)
       if (rebuildControls) cockpit.rebuild(BayState.blueprint, pose, assembler.seatLocal, show = inCockpit)
       brain.update(dt, assembler, pose)
-      cockpit.update(left, right, pose, assembler.seatLocal, BayState.moveControls && panel == null)
+      // read the hands again: the drive above may have moved the cockpit this frame
+      cockpit.update(Body.read(body, left = true), Body.read(body, left = false), pose, assembler.seatLocal, BayState.moveControls && panel == null)
     }
 
     if (BayState.wantsCockpit) {

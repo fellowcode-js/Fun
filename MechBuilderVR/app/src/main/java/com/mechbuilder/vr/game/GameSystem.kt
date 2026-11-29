@@ -163,7 +163,10 @@ class GameSystem(
     else if (!rig.locked) {
       // the hangar has solid props too
       val (px, pz) = Obstacles.push(rig.x, rig.z, 0.35f)
-      if (px != rig.x || pz != rig.z) { rig.x = px; rig.z = pz; rig.apply(getScene()) }
+      if (px != rig.x || pz != rig.z) {
+        com.mechbuilder.vr.RigMotion.moved(Pose(Vector3(px - rig.x, 0f, pz - rig.z)))
+        rig.x = px; rig.z = pz; rig.apply(getScene())
+      }
     }
   }
 
@@ -173,7 +176,10 @@ class GameSystem(
     if (!rig.locked) {
       val (px, pz) = Obstacles.push(rig.x, rig.z, 0.35f)
       val gy = DesertMap.groundY(px, pz)
-      if (abs(gy - rig.y) > 0.01f || px != rig.x || pz != rig.z) { rig.x = px; rig.z = pz; rig.y = gy; rig.apply(getScene()) }
+      if (abs(gy - rig.y) > 0.01f || px != rig.x || pz != rig.z) {
+        com.mechbuilder.vr.RigMotion.moved(Pose(Vector3(px - rig.x, gy - rig.y, pz - rig.z)))
+        rig.x = px; rig.z = pz; rig.y = gy; rig.apply(getScene())
+      }
     }
 
     val over = overTimer >= 0f

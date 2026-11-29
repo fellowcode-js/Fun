@@ -1,5 +1,6 @@
 package com.mechbuilder.vr
 
+import com.meta.spatial.core.Pose
 import com.meta.spatial.core.SystemBase
 import com.meta.spatial.core.Vector3
 import com.meta.spatial.runtime.Scene
@@ -54,6 +55,7 @@ class MechLocomotionSystem(private val rig: PlayerRig) : SystemBase() {
     val now = System.nanoTime()
     val dt = if (lastNs == 0L) 0f else ((now - lastNs) / 1e9f).coerceAtMost(0.05f)
     lastNs = now
+    RigMotion.reset() // first system of the frame: start a fresh record of play-space moves
     if (dt <= 0f) return
     if (rig.locked) {
       vx = 0f
@@ -119,11 +121,13 @@ class MechLocomotionSystem(private val rig: PlayerRig) : SystemBase() {
     }
 
     if (vx != 0f || vz != 0f) {
+      val ox = rig.x; val oz = rig.z
       rig.x += vx * dt
       rig.z += vz * dt
       pivotX += vx * dt // walking during a pending pivot fix is not undone by it
       pivotZ += vz * dt
       rig.constrain() // stay inside the hangar or the map; real collision comes later
+      RigMotion.moved(Pose(Vector3(rig.x - ox, 0f, rig.z - oz)))
       changed = true
     }
 

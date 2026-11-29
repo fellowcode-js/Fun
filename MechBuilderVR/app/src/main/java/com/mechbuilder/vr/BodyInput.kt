@@ -21,6 +21,20 @@ class HandReading(val pose: Pose, val buttons: Int, val changed: Int) {
   fun justPressed(mask: Int) = (buttons and changed and mask) != 0
 }
 
+/**
+ * How far the play space has been moved during this frame. Controller poses are sampled before our
+ * systems run, so after walking or driving moves the view origin they lag by one step (about 14 cm
+ * at a mech's top speed). [Body.read] applies this so hands, tools and cockpit controls line up.
+ */
+object RigMotion {
+  private var delta: Pose? = null
+  /** Called once per frame by the first system that moves the rig, before it moves it. */
+  fun reset() { delta = null }
+  /** Records a move of the whole play space: new world = [d] * old world. */
+  fun moved(d: Pose) { delta = delta?.let { d * it } ?: d }
+  fun apply(p: Pose): Pose = delta?.let { it * p } ?: p
+}
+
 object Body {
   fun avatar(): AvatarBody? =
       Query.where { has(AvatarBody.id) }
@@ -33,7 +47,7 @@ object Body {
     if (!e.hasComponent<Transform>() || !e.hasComponent<Controller>()) return null
     val c = e.getComponent<Controller>()
     if (!c.isActive) return null
-    return HandReading(e.getComponent<Transform>().transform, c.buttonState, c.changedButtons)
+    return HandReading(RigMotion.apply(e.getComponent<Transform>().transform), c.buttonState, c.changedButtons)
   }
 }
 
@@ -123,6 +137,22 @@ fun yawFacing(dirX: Float, dirZ: Float): Quaternion {
  * controller pose the SDK reports (the aim pose at the front ring). Gloves and tools are modelled in
  * the hand frame. Tuning: VrConfig.HAND_*.
  */
+/** Glove index fingertip (pointing) and palm centre in the hand frame, right hand; the left mirrors x. */
+private val TIP_R = Vector3(0.0f, 0.03f, 0.108f)
+private val PALM_R = Vector3(0.018f, 0.0f, 0.0f)
+
+/** Where the glove's pointing index fingertip is, in world space, for a controller pose. */
+fun fingertip(controller: Pose, left: Boolean): Vector3 {
+  val p = if (left) Vector3(-TIP_R.x, TIP_R.y, TIP_R.z) else TIP_R
+  return (controller * handLocal()) * p
+}
+
+/** The middle of the gloved fist, in world space (what grabs things). */
+fun palm(controller: Pose, left: Boolean): Vector3 {
+  val p = if (left) Vector3(-PALM_R.x, PALM_R.y, PALM_R.z) else PALM_R
+  return (controller * handLocal()) * p
+}
+
 fun handLocal(): Pose {
   val t = Math.toRadians(VrConfig.HAND_TILT_DEGREES.toDouble())
   val tilt = Quaternion(kotlin.math.cos(t / 2).toFloat(), kotlin.math.sin(t / 2).toFloat(), 0f, 0f) // top leans forward
