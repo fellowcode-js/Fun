@@ -118,6 +118,16 @@ fun yawFacing(dirX: Float, dirZ: Float): Quaternion {
   return if (f.x * dirX + f.z * dirZ >= 0f) a else Quaternion(0f, -yaw, 0f)
 }
 
-/** The shared hand/tool correction (see VrConfig.MODEL_*). */
-fun modelFix(): Quaternion =
-    Quaternion(0f, VrConfig.MODEL_YAW_DEGREES, 0f) * Quaternion(VrConfig.MODEL_PITCH_DEGREES, 0f, 0f)
+/**
+ * Where the hand frame (the controller handle, along +Y, through the fist) sits relative to the
+ * controller pose the SDK reports (the aim pose at the front ring). Gloves and tools are modelled in
+ * the hand frame. Tuning: VrConfig.HAND_*.
+ */
+fun handLocal(): Pose {
+  val t = Math.toRadians(VrConfig.HAND_TILT_DEGREES.toDouble())
+  val tilt = Quaternion(kotlin.math.cos(t / 2).toFloat(), kotlin.math.sin(t / 2).toFloat(), 0f, 0f) // top leans forward
+  return Pose(
+      Vector3(0f, VrConfig.HAND_OFFSET_Y, VrConfig.HAND_OFFSET_Z),
+      Quaternion(0f, VrConfig.MODEL_YAW_DEGREES, 0f) * tilt,
+  )
+}

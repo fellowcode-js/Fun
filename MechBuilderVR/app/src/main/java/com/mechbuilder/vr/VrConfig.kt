@@ -29,15 +29,21 @@ object VrConfig {
   val GRIP_BUTTON_RIGHT = ButtonBits.ButtonSqueezeR
   val TRIGGER_LEFT = ButtonBits.ButtonTriggerL
   val TRIGGER_RIGHT = ButtonBits.ButtonTriggerR
+  val TRIGGER_TOUCH_LEFT = ButtonBits.ButtonTriggerLTouch
+  val TRIGGER_TOUCH_RIGHT = ButtonBits.ButtonTriggerRTouch
 
-  // ---- model orientation ---------------------------------------------------------------------
-  // Hands and tools are modelled with the grip at the origin, the handle along +Y and the tool tip
-  // toward -Z (glTF convention). Spatial SDK converts glTF into its own left-handed space.
-  // If tool tips point back at your face in the headset, set this to 180f. One value fixes
-  // hands and tools together.
+  // ---- hands on the controllers ------------------------------------------------------------
+  // Gloves and tools are modelled around the controller handle (handle along +Y through the fist).
+  // The SDK reports the controller at its front ring, pointing where the ray points.
+  /** How far the handle leans forward from upright when the ray is level. */
+  const val HAND_TILT_DEGREES = 35f
+  /** Handle centre relative to the controller pose, metres (y up, z forward). */
+  const val HAND_OFFSET_Y = -0.035f
+  const val HAND_OFFSET_Z = -0.055f
+  /** Last-resort flip if gloves ever face backwards on a future SDK: 180f. */
   const val MODEL_YAW_DEGREES = 0f
-  /** Tilts hands and tools together if they feel rotated in the fist. */
-  const val MODEL_PITCH_DEGREES = 0f
+  /** Seconds for a finger to go from open to a full fist. */
+  const val FINGER_CURL_TIME = 0.11f
 
   // ---- wheel menu ----------------------------------------------------------------------------
   const val WHEEL_DISTANCE = 0.6f // metres in front of your head when opened
@@ -56,8 +62,6 @@ object VrConfig {
    * look mirrored front-to-back (arms behind the cockpit, backpack on the front), flip it to 1f.
    */
   const val GLTF_Z_SIGN = -1f
-  /** Metres from the seat's floor point to your eyes when seated. Raise it if the view sits too low. */
-  const val SEATED_EYE_HEIGHT = 1.2f
   /** A mech's top speed stat divided by this is its speed in metres per second (a stat of 60 runs at 10 m/s). */
   const val MECH_SPEED_DIVISOR = 6f
   const val MECH_SPAWN_DISTANCE = 9f

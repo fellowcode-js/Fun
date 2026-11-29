@@ -14,51 +14,84 @@ private fun modelEntity(asset: String, visible: Boolean = true): Entity =
     Entity.create(
         listOf(
             Mesh("apk:///$asset".toUri(), hittable = MeshCollision.NoCollision),
-            Transform(Pose(Vector3(0f, 0f, 0f))),
+            Transform(Pose(Vector3(0f, -100f, 0f))),
             Visible(visible),
         ),
     )
 
 /**
- * Draws the two gloved hands on top of the controllers (the SDK's default controller models are
- * hidden in [MechVrActivity]). Hands show the open pose normally and the grip pose while the grip
- * button is held, or while the right hand is holding a tool.
+ * The pilot's gloves, drawn on the controllers (the SDK's own controller models are hidden).
+ * Index finger follows the trigger (pointing / resting on it / pulled), the other three follow
+ * the grip. Each is a set of pre-posed meshes (modeling/build_glove.py); the curl eases between
+ * them over VrConfig.FINGER_CURL_TIME so closing the hand animates instead of popping.
  */
 class HandSystem : SystemBase() {
-  private class Hand(val open: Entity, val grip: Entity)
+  private class Hand(side: String) {
+    val frames = Array(INDEX_LEVELS) { i -> Array(GRIP_LEVELS) { g -> modelEntity("models/glove_${side}_i${i}_g$g.glb", false) } }
+    var index = 0f
+    var grip = 0f
+    var shown: Entity? = null
+
+    fun show(e: Entity?) {
+      if (e === shown) return
+      // new frame first, then hide the old one, so there is never a frame with no hand
+      e?.setComponent(Visible(true))
+      shown?.setComponent(Visible(false))
+      shown = e
+    }
+  }
 
   private var leftHand: Hand? = null
   private var rightHand: Hand? = null
+  private var lastNs = 0L
 
   fun createEntities() {
-    leftHand = Hand(modelEntity("models/hand_l_open.glb"), modelEntity("models/hand_l_grip.glb", false))
-    rightHand = Hand(modelEntity("models/hand_r_open.glb"), modelEntity("models/hand_r_grip.glb", false))
+    leftHand = Hand("l")
+    rightHand = Hand("r")
   }
 
   override fun execute() {
     val l = leftHand ?: return
     val r = rightHand ?: return
+    val now = System.nanoTime()
+    val dt = if (lastNs == 0L) 0f else ((now - lastNs) / 1e9f).coerceIn(0f, 0.05f)
+    lastNs = now
     val body = Body.avatar() ?: return
-    update(l, Body.read(body, left = true), VrConfig.GRIP_BUTTON_LEFT, forceGrip = false)
-    update(r, Body.read(body, left = false), VrConfig.GRIP_BUTTON_RIGHT, forceGrip = Inventory.equipped != null)
+    update(l, Body.read(body, left = true), dt, VrConfig.GRIP_BUTTON_LEFT, VrConfig.TRIGGER_LEFT, VrConfig.TRIGGER_TOUCH_LEFT, false)
+    update(r, Body.read(body, left = false), dt, VrConfig.GRIP_BUTTON_RIGHT, VrConfig.TRIGGER_RIGHT, VrConfig.TRIGGER_TOUCH_RIGHT, Inventory.equipped != null)
   }
 
-  private fun update(hand: Hand, reading: HandReading?, gripMask: Int, forceGrip: Boolean) {
+  private fun update(hand: Hand, reading: HandReading?, dt: Float, gripMask: Int, trigMask: Int, touchMask: Int, holding: Boolean) {
     if (reading == null) {
-      hand.open.setComponent(Visible(false))
-      hand.grip.setComponent(Visible(false))
+      hand.show(null)
       return
     }
-    val pose = reading.pose * Pose(Vector3(0f, 0f, 0f), modelFix())
-    val gripping = forceGrip || reading.isDown(gripMask)
-    hand.open.setComponent(Transform(pose))
-    hand.grip.setComponent(Transform(pose))
-    hand.open.setComponent(Visible(!gripping))
-    hand.grip.setComponent(Visible(gripping))
+    val gripTarget = if (holding || reading.isDown(gripMask)) 1f else 0f
+    val indexTarget = when {
+      holding || reading.isDown(trigMask) -> 1f
+      reading.isDown(touchMask) -> 0.5f
+      else -> 0f
+    }
+    val step = dt / VrConfig.FINGER_CURL_TIME
+    hand.grip = approach(hand.grip, gripTarget, step)
+    hand.index = approach(hand.index, indexTarget, step)
+    val e = hand.frames[level(hand.index, INDEX_LEVELS)][level(hand.grip, GRIP_LEVELS)]
+    e.setComponent(Transform(reading.pose * handLocal()))
+    hand.show(e)
+  }
+
+  private fun approach(v: Float, target: Float, step: Float) =
+      if (v < target) minOf(target, v + step) else maxOf(target, v - step)
+
+  private fun level(v: Float, n: Int) = Math.round(v * (n - 1)).coerceIn(0, n - 1)
+
+  companion object {
+    const val INDEX_LEVELS = 4
+    const val GRIP_LEVELS = 4
   }
 }
 
-/** Keeps the equipped tool glued to the right hand. */
+/** Keeps the equipped tool in the right fist. Tools share the glove's hand frame. */
 class ToolSystem : SystemBase() {
   private var toolEntity: Entity? = null
 
@@ -79,7 +112,7 @@ class ToolSystem : SystemBase() {
       tool.setComponent(Visible(false))
       return
     }
-    tool.setComponent(Transform(reading.pose * Pose(Vector3(0f, 0f, 0f), modelFix())))
+    tool.setComponent(Transform(reading.pose * handLocal()))
     tool.setComponent(Visible(true))
   }
 }

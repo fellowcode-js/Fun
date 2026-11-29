@@ -66,6 +66,7 @@ class MechBaySystem(
   private val assembler = MechAssembler { systemManager.findSystem<SceneObjectSystem>() }.also { it.withCockpit = true }
   val brain = MechBrain()
   private val cockpit = CockpitControls(brain)
+  private val seatFx = SeatTransition(rig)
   private var seenLogic = -1
   private var seenControls = -1
   private var lastNs = 0L
@@ -116,6 +117,7 @@ class MechBaySystem(
     val dt = if (lastNs == 0L) 0f else ((now - lastNs) / 1e9f).coerceAtMost(0.1f)
     lastNs = now
     lastDt = dt
+    seatFx.update(dt, getScene(), systemManager.findSystem<SceneObjectSystem>(), mechYawDeg, applyRig)
 
     val body = Body.avatar() ?: return
     val left = Body.read(body, left = true)
@@ -133,7 +135,7 @@ class MechBaySystem(
       rebuildBench()
     }
 
-    if (inCockpit && BayState.matchMode && !wrecked && panel == null) drive(dt, left, right)
+    if (inCockpit && BayState.matchMode && !wrecked && panel == null && !seatFx.dark) drive(dt, left, right)
     if (inCockpit && !wrecked) controllerInputs(left, right)
     dashCd = max(0f, dashCd - dt); flareCd = max(0f, flareCd - dt); dashT = max(0f, dashT - dt)
     brain.dashReady = dashCd <= 0f; brain.flaresReady = flareCd <= 0f
@@ -384,7 +386,7 @@ class MechBaySystem(
     val c = b.zoneCentre(Zone.TORSO)
     Vfx.explosion(c, 3f)
     Sfx.play("mech_death", c, 1f, reach = 160f)
-    if (inCockpit) leaveCockpit()
+    if (inCockpit) leaveNow()
     wrecked = true
     assembler.destroy()
     mechPose?.let { cockpit.rebuild(BayState.blueprint, it, assembler.seatLocal, show = false) }
@@ -529,11 +531,7 @@ class MechBaySystem(
     assembler.setPose(pose)
 
     // seat and view follow the mech
-    val seat = pose.q * assembler.seatLocal
-    rig.x = pose.t.x + seat.x
-    rig.z = pose.t.z + seat.z
-    rig.y = pose.t.y + seat.y - VrConfig.SEATED_EYE_HEIGHT
-    rig.yawDegrees = mechYawDeg
+    seatFx.rigFor(SeatTransition.eyePose(pose, assembler.seatLocal), mechYawDeg)
     applyRig()
 
     // footsteps, with a rumble you hear but do not see (no view bob in VR)
@@ -623,19 +621,29 @@ class MechBaySystem(
 
   // ---- cockpit -----------------------------------------------------------------------------------
 
+  /** Climb in: fade out, sit (head on the seat's eye point, facing forward), fade in. */
   private fun enterCockpit() {
+    if (inCockpit || seatFx.busy || mechPose == null) return
+    panel?.destroy(); panel = null
+    Pointer.bay = false
+    seatFx.start({ seatNow() }, { mechPose?.let { SeatTransition.eyePose(it, assembler.seatLocal) } })
+  }
+
+  /** Climb out with the same fade, back to where the player stood. */
+  private fun leaveCockpit() {
+    if (!inCockpit || seatFx.busy) return
+    seatFx.start({ leaveNow() }, null)
+  }
+
+  private fun seatNow() {
     val pose = mechPose ?: return
     panel?.destroy(); panel = null
     clearBench()
     Pointer.bay = false
     savedRig = Triple(rig.x, rig.y, rig.z)
     savedYaw = rig.yawDegrees
-    // Seat position in world space. The mech yaws about Y; rotate the local seat offset by it.
-    val seat = pose.q * assembler.seatLocal
-    rig.x = pose.t.x + seat.x
-    rig.z = pose.t.z + seat.z
-    rig.y = pose.t.y + seat.y - VrConfig.SEATED_EYE_HEIGHT
-    rig.yawDegrees = mechYawDeg // the mech's front (local +Z) points along this heading; flip the sign if you look backwards
+    // first guess from the last calibration; SeatTransition then lines the real head up while it is dark
+    seatFx.rigFor(SeatTransition.eyePose(pose, assembler.seatLocal), mechYawDeg)
     rig.locked = true
     applyRig()
     inCockpit = true
@@ -646,7 +654,8 @@ class MechBaySystem(
     brain.restart(BayState.blueprint)
   }
 
-  private fun leaveCockpit() {
+  private fun leaveNow() {
+    if (!inCockpit) return
     rig.x = savedRig.first; rig.y = savedRig.second; rig.z = savedRig.third
     rig.yawDegrees = savedYaw
     rig.locked = false
@@ -681,7 +690,7 @@ class MechBaySystem(
 
   /** Removes the mech and everything attached to it (leaving a match). */
   fun clearMech() {
-    if (inCockpit) leaveCockpit()
+    if (inCockpit) leaveNow()
     disarmBody()
     cockpit.destroy()
     brain.stop()

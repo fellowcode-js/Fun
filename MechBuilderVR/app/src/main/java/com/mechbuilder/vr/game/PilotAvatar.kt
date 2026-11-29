@@ -8,7 +8,7 @@ import com.mechbuilder.vr.dot
 import com.mechbuilder.vr.len
 import com.mechbuilder.vr.lerpTo
 import com.mechbuilder.vr.mulf
-import com.mechbuilder.vr.modelFix
+import com.mechbuilder.vr.handLocal
 import com.mechbuilder.vr.sub
 import com.mechbuilder.vr.yawFacing
 import com.mechbuilder.vr.mech.PaintScheme
@@ -43,8 +43,8 @@ class PilotAvatar(private val sceneObjects: () -> SceneObjectSystem) {
   private val lowerL = model("pilot/pilot_arm_lower.glb")
   private val upperR = model("pilot/pilot_arm_upper.glb")
   private val lowerR = model("pilot/pilot_arm_lower.glb")
-  private val handL = model("models/hand_l_open.glb")
-  private val handR = model("models/hand_r_open.glb")
+  private val handL = model("models/glove_l_i1_g1.glb")
+  private val handR = model("models/glove_r_i1_g1.glb")
   private val all = listOf(helmet, torso, legs, upperL, lowerL, upperR, lowerR, handL, handR)
   private var bodyYaw = Quaternion(0f, 0f, 0f)
   private var fx = 0f
@@ -125,7 +125,7 @@ class PilotAvatar(private val sceneObjects: () -> SceneObjectSystem) {
 
     upper.setComponent(Transform(Pose(shoulder, aimDown(elbow.sub(shoulder)))))
     lower.setComponent(Transform(Pose(elbow, aimDown(wrist.sub(elbow)))))
-    if (hand != null) handModel.setComponent(Transform(hand * Pose(Vector3(0f, 0f, 0f), modelFix())))
+    if (hand != null) handModel.setComponent(Transform(hand * handLocal()))
     else handModel.setComponent(Transform(Pose(Vector3(0f, -100f, 0f))))
   }
 
