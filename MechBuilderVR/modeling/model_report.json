@@ -1,0 +1,18 @@
+{
+ "hand_l_open": {
+  "tris": 7716,
+  "parts": 3
+ },
+ "hand_l_grip": {
+  "tris": 7716,
+  "parts": 3
+ },
+ "hand_r_open": {
+  "tris": 7716,
+  "parts": 3
+ },
+ "hand_r_grip": {
+  "tris": 7716,
+  "parts": 3
+ }
+}

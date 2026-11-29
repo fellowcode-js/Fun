@@ -1,0 +1,123 @@
+package com.mechbuilder.vr
+
+import android.view.InputDevice
+import android.view.MotionEvent
+import com.meta.spatial.core.Pose
+import com.meta.spatial.core.Query
+import com.meta.spatial.core.Quaternion
+import com.meta.spatial.core.Vector3
+import com.meta.spatial.runtime.ButtonBits
+import com.meta.spatial.toolkit.AvatarBody
+import com.meta.spatial.toolkit.Controller
+import com.meta.spatial.toolkit.Transform
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.sqrt
+
+/** One controller, read for this frame. */
+class HandReading(val pose: Pose, val buttons: Int, val changed: Int) {
+  fun isDown(mask: Int) = (buttons and mask) != 0
+  /** True only on the frame the button went down. */
+  fun justPressed(mask: Int) = (buttons and changed and mask) != 0
+}
+
+object Body {
+  fun avatar(): AvatarBody? =
+      Query.where { has(AvatarBody.id) }
+          .eval()
+          .firstOrNull { it.isLocal() && it.getComponent<AvatarBody>().isPlayerControlled }
+          ?.getComponent<AvatarBody>()
+
+  fun read(body: AvatarBody, left: Boolean): HandReading? {
+    val e = if (left) body.leftHand else body.rightHand
+    if (!e.hasComponent<Transform>() || !e.hasComponent<Controller>()) return null
+    val c = e.getComponent<Controller>()
+    if (!c.isActive) return null
+    return HandReading(e.getComponent<Transform>().transform, c.buttonState, c.changedButtons)
+  }
+}
+
+/**
+ * Thumbstick values. The Spatial SDK only reports the stick as four digital direction bits
+ * (ButtonThumbLU/LD/LL/LR), so walking falls back to that when no analog data is available.
+ * [MechVrActivity] feeds analog values in from Android MotionEvents when the headset sends them.
+ */
+object Sticks {
+  private const val FRESH_NS = 250_000_000L
+  @Volatile private var analogLeftX = 0f
+  @Volatile private var analogLeftY = 0f
+  @Volatile private var analogRightX = 0f
+  @Volatile private var analogStamp = 0L
+
+  fun feed(event: MotionEvent) {
+    val fromStick =
+        (event.source and InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK ||
+            (event.source and InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD
+    if (!fromStick || event.action != MotionEvent.ACTION_MOVE) return
+    analogLeftX = event.getAxisValue(MotionEvent.AXIS_X)
+    analogLeftY = -event.getAxisValue(MotionEvent.AXIS_Y) // Android reports up as negative
+    analogRightX = event.getAxisValue(MotionEvent.AXIS_Z)
+    analogStamp = System.nanoTime()
+  }
+
+  private fun fresh() = System.nanoTime() - analogStamp < FRESH_NS
+
+  /** x = right, y = forward, each -1..1. */
+  fun move(left: HandReading?): Pair<Float, Float> {
+    if (fresh() && (abs(analogLeftX) > 0.01f || abs(analogLeftY) > 0.01f)) {
+      var x = analogLeftX
+      var y = analogLeftY
+      val len = sqrt(x * x + y * y)
+      if (len < VrConfig.STICK_DEADZONE) return Pair(0f, 0f)
+      val scaled = ((len - VrConfig.STICK_DEADZONE) / (1f - VrConfig.STICK_DEADZONE)).coerceIn(0f, 1f)
+      x = x / len * scaled
+      y = y / len * scaled
+      return Pair(x, y)
+    }
+    if (left == null) return Pair(0f, 0f)
+    var x = (if (left.isDown(ButtonBits.ButtonThumbLR)) 1f else 0f) - (if (left.isDown(ButtonBits.ButtonThumbLL)) 1f else 0f)
+    var y = (if (left.isDown(ButtonBits.ButtonThumbLU)) 1f else 0f) - (if (left.isDown(ButtonBits.ButtonThumbLD)) 1f else 0f)
+    val len = sqrt(x * x + y * y)
+    if (len > 1f) {
+      x /= len
+      y /= len
+    }
+    return Pair(x, y)
+  }
+
+  /** -1 = stick pushed left, +1 = pushed right, 0 = centred. */
+  fun turn(right: HandReading?): Float {
+    if (fresh() && abs(analogRightX) > 0.01f) {
+      return when {
+        analogRightX > 0.6f -> 1f
+        analogRightX < -0.6f -> -1f
+        else -> 0f
+      }
+    }
+    if (right == null) return 0f
+    return when {
+      right.isDown(ButtonBits.ButtonThumbRR) -> 1f
+      right.isDown(ButtonBits.ButtonThumbRL) -> -1f
+      else -> 0f
+    }
+  }
+}
+
+// ---- small vector helpers (the SDK has no length() / yaw helper we can rely on) -----------------
+
+fun Vector3.horizontalLength(): Float = sqrt(x * x + z * z)
+
+/**
+ * Rotation about the world Y axis that makes Vector3.Forward point along (dirX, dirZ).
+ * Spatial SDK is left-handed, so the sign of a yaw is checked instead of assumed.
+ */
+fun yawFacing(dirX: Float, dirZ: Float): Quaternion {
+  val yaw = Math.toDegrees(atan2(dirX.toDouble(), dirZ.toDouble())).toFloat()
+  val a = Quaternion(0f, yaw, 0f)
+  val f = a * Vector3.Forward
+  return if (f.x * dirX + f.z * dirZ >= 0f) a else Quaternion(0f, -yaw, 0f)
+}
+
+/** The shared hand/tool correction (see VrConfig.MODEL_*). */
+fun modelFix(): Quaternion =
+    Quaternion(0f, VrConfig.MODEL_YAW_DEGREES, 0f) * Quaternion(VrConfig.MODEL_PITCH_DEGREES, 0f, 0f)
