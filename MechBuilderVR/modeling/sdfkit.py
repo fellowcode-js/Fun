@@ -124,7 +124,9 @@ def write_glb(path, prims, materials, name="model"):
         return len(accs) - 1
 
     tri_total = 0
-    for v, n, f, mi in prims:
+    for prim in prims:
+        v, n, f, mi = prim[:4]
+        col = prim[4] if len(prim) > 4 else None
         if len(f) == 0:
             continue
         v = np.asarray(v, np.float32).copy(); n = np.asarray(n, np.float32).copy()
@@ -132,8 +134,11 @@ def write_glb(path, prims, materials, name="model"):
         f = np.asarray(f, np.uint32)[:, ::-1].copy()  # mirroring flips winding
         pa = add(v, 34962, 5126, "VEC3", True)
         na = add(n, 34962, 5126, "VEC3")
+        extra = {}
+        if col is not None:
+            extra["COLOR_0"] = add(np.asarray(col, np.float32), 34962, 5126, "VEC3")
         ia = add(f.reshape(-1), 34963, 5125, "SCALAR")
-        meshes_p.append({"attributes": {"POSITION": pa, "NORMAL": na}, "indices": ia, "material": mi})
+        meshes_p.append({"attributes": {"POSITION": pa, "NORMAL": na, **extra}, "indices": ia, "material": mi})
         tri_total += len(f)
     mats = []
     for m in materials:
