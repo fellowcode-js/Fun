@@ -17,16 +17,18 @@ from hskit import Kit, R_euler  # noqa: E402
 OUT = os.path.join(os.path.dirname(__file__), "..", "app", "src", "main", "assets", "fx", "cockpit_interior.glb")
 
 MATS = [
-    dict(name="paint_primary", color=(0.97, 0.44, 0.06, 1), metal=0.35, rough=0.45),
-    dict(name="paint_secondary", color=(0.20, 0.23, 0.28, 1), metal=0.4, rough=0.5),
-    dict(name="paint_accent", color=(0.98, 0.80, 0.10, 1), metal=0.3, rough=0.45),
-    dict(name="gunmetal", color=(0.11, 0.12, 0.14, 1), metal=0.7, rough=0.42),
-    dict(name="steel", color=(0.55, 0.57, 0.6, 1), metal=0.9, rough=0.3),
-    dict(name="rubber", color=(0.05, 0.05, 0.055, 1), metal=0.0, rough=0.9),
-    dict(name="cushion", color=(0.16, 0.12, 0.10, 1), metal=0.0, rough=0.75),
-    dict(name="hazard_black", color=(0.04, 0.04, 0.04, 1), metal=0.2, rough=0.6),
-    dict(name="hazard_yellow", color=(0.95, 0.72, 0.05, 1), metal=0.2, rough=0.55),
-    dict(name="deskmat", color=(0.10, 0.11, 0.125, 1), metal=0.15, rough=0.75, noao=True),
+    # painted armour: near-white textures so the mech's paint (baseColorFactor) shows through
+    dict(name="paint_primary", color=(0.97, 0.44, 0.06, 1), metal=0.3, rough=0.5, tex="panel_paint", tile=0.7),
+    dict(name="paint_secondary", color=(0.17, 0.19, 0.23, 1), metal=0.3, rough=0.55, tex="panel_paint", tile=0.7),
+    dict(name="paint_accent", color=(0.98, 0.80, 0.10, 1), metal=0.3, rough=0.5, tex="panel_paint", tile=0.5),
+    dict(name="gunmetal", color=(0.12, 0.13, 0.15, 1), metal=0.8, rough=0.45, tex="gunmetal", tile=0.45),
+    dict(name="steel", color=(0.62, 0.64, 0.68, 1), metal=0.9, rough=0.35, tex="gunmetal", tile=0.3),
+    dict(name="rubber", color=(0.06, 0.06, 0.065, 1), metal=0.0, rough=0.9, tex="rubber", tile=0.25),
+    dict(name="cushion", color=(0.13, 0.10, 0.09, 1), metal=0.0, rough=0.7, tex="cushion", tile=0.32),
+    dict(name="grating", color=(0.30, 0.31, 0.33, 1), metal=0.8, rough=0.5, tex="grating", tile=0.36),
+    dict(name="hazard_black", color=(0.04, 0.04, 0.04, 1), metal=0.2, rough=0.6, tex="panel_paint", tile=0.4),
+    dict(name="hazard_yellow", color=(0.95, 0.72, 0.05, 1), metal=0.2, rough=0.55, tex="panel_paint", tile=0.4),
+    dict(name="deskmat", color=(0.09, 0.095, 0.105, 1), metal=0.7, rough=0.55, noao=True, tex="diamond_plate", tile=0.34, bump=0.7),
     dict(name="guide", color=(0.15, 0.3, 0.35, 1), metal=0.0, rough=0.5, emissive=(0.05, 0.16, 0.2)),
     dict(name="screen_dark", color=(0.01, 0.025, 0.035, 1), metal=0.0, rough=0.15),
     dict(name="glow_cyan", color=(0.3, 0.95, 1.0, 1), emissive=(0.6, 2.4, 2.8)),
@@ -75,9 +77,9 @@ def build():
 
     # ---- floor: frame + grating ------------------------------------------------------------------
     k.box((0, FLOOR_Y - 0.03, 0.1), (1.62, 0.06, 1.9), "gunmetal", 0.01)
-    for i in range(15):
-        z = -0.75 + i * 0.12
-        k.box((0, FLOOR_Y + 0.008, z), (1.36, 0.014, 0.035), "steel", 0.004)
+    k.box((0, FLOOR_Y + 0.006, 0.1), (1.36, 0.012, 1.8), "grating", 0.003)
+    for z in (-0.6, 0.0, 0.6):  # cross beams under the grating
+        k.box((0, FLOOR_Y + 0.016, z), (1.4, 0.02, 0.05), "gunmetal", 0.005)
     for x in (-0.72, 0.72):
         k.box((x, FLOOR_Y + 0.02, 0.1), (0.08, 0.05, 1.86), "paint_secondary", 0.008)
         k.box((x * 0.94, FLOOR_Y + 0.05, 0.1), (0.012, 0.01, 1.8), "glow_cyan", 0.0, occlude=False)
@@ -86,23 +88,30 @@ def build():
         k.box((x, FLOOR_Y + 0.07, 0.62), (0.11, 0.025, 0.24), "rubber", 0.006, R_euler(rx=-28))
         k.box((x, FLOOR_Y + 0.03, 0.55), (0.06, 0.05, 0.1), "steel", 0.006)
 
-    # ---- seat --------------------------------------------------------------------------------------
-    k.box((0, -0.80, -0.14), (0.5, 0.09, 0.5), "cushion", 0.03)              # pan
-    for x in (-0.24, 0.24):
-        k.box((x, -0.76, -0.14), (0.06, 0.14, 0.5), "cushion", 0.025)        # bolsters
-    k.box((0, -0.89, -0.14), (0.54, 0.05, 0.54), "paint_primary", 0.01)      # frame
-    k.cyl((0, -1.08, -0.16), 0.06, 0.38, "steel", seg=20)                    # post
-    k.box((0, FLOOR_Y + 0.02, -0.16), (0.42, 0.05, 0.42), "gunmetal", 0.012)
-    sb = R_euler(rx=-12)
-    k.box((0, -0.40, -0.44), (0.5, 0.72, 0.09), "cushion", 0.03, sb)        # backrest
-    k.box((0, -0.40, -0.50), (0.56, 0.78, 0.04), "paint_primary", 0.012, sb)
-    for x in (-0.25, 0.25):
-        k.box((x, -0.36, -0.43), (0.07, 0.62, 0.13), "cushion", 0.025, sb)
-    k.box((0, 0.10, -0.40), (0.30, 0.22, 0.09), "cushion", 0.035, R_euler(rx=-8))  # headrest
-    k.box((0, 0.10, -0.455), (0.34, 0.26, 0.03), "paint_primary", 0.01, R_euler(rx=-8))
-    # harness anchor plates on the shoulders of the seat
-    for x in (-0.13, 0.13):
-        k.box((x, -0.03, -0.42), (0.06, 0.05, 0.05), "hazard_yellow", 0.008)
+    # ---- seat: bucket seat with bolsters, winged backrest, rounded headrest ---------------------------
+    k.box((0, -0.81, -0.12), (0.44, 0.08, 0.46), "cushion", 0.035)                       # pan
+    for sx in (-1, 1):                                                                   # thigh bolsters
+        k.wedge((sx * 0.235, -0.765, -0.12), (0.07, 0.12, 0.46), "cushion", 0.6, 0.0, 0.02)
+    k.box((0, -0.875, -0.14), (0.54, 0.05, 0.54), "paint_primary", 0.012)               # shell under the pan
+    k.box((0, -0.86, 0.12), (0.5, 0.06, 0.04), "paint_primary", 0.012)                   # front lip
+    k.cyl((0, -1.06, -0.16), 0.055, 0.34, "steel", seg=20)                                # post
+    k.cyl((0, -1.06, -0.16), 0.075, 0.08, "rubber", seg=20)                               # gaiter
+    k.box((0, FLOOR_Y + 0.03, -0.16), (0.46, 0.05, 0.46), "gunmetal", 0.012)
+    for sx in (-1, 1):
+        k.box((sx * 0.2, FLOOR_Y + 0.06, -0.16), (0.04, 0.02, 0.4), "steel", 0.004)       # rails
+    sb = R_euler(rx=-14)
+    k.box((0, -0.42, -0.42), (0.34, 0.66, 0.08), "cushion", 0.035, sb)                    # back centre
+    for sx in (-1, 1):                                                                    # back wings, angled in
+        wing = sb @ R_euler(ry=sx * 22)
+        k.box((sx * 0.205, -0.42, -0.40), (0.11, 0.64, 0.09), "cushion", 0.03, wing)
+    k.box((0, -0.40, -0.495), (0.58, 0.76, 0.05), "paint_primary", 0.015, sb)            # shell
+    for sx in (-1, 1):
+        k.box((sx * 0.3, -0.40, -0.47), (0.03, 0.74, 0.1), "paint_primary", 0.01, sb @ R_euler(ry=sx * 22))
+    k.cyl((0, 0.08, -0.40), 0.11, 0.28, "cushion", axis="x", seg=20, bevel=0.03)         # headrest roll
+    k.box((0, 0.08, -0.48), (0.3, 0.2, 0.04), "paint_primary", 0.01, R_euler(rx=-8))
+    for sx in (-1, 1):                                                                    # harness slots + straps
+        k.box((sx * 0.11, -0.06, -0.455), (0.07, 0.025, 0.06), "gunmetal", 0.006, sb)
+        k.box((sx * 0.11, -0.22, -0.385), (0.05, 0.3, 0.008), "hazard_yellow", 0.003, sb)
 
     # ---- armrest consoles ---------------------------------------------------------------------------
     for sx in (-1, 1):

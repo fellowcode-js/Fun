@@ -127,6 +127,8 @@ def write_glb(path, prims, materials, name="model"):
     for prim in prims:
         v, n, f, mi = prim[:4]
         col = prim[4] if len(prim) > 4 else None
+        uv = prim[5] if len(prim) > 5 else None
+        tan = prim[6] if len(prim) > 6 else None
         if len(f) == 0:
             continue
         v = np.asarray(v, np.float32).copy(); n = np.asarray(n, np.float32).copy()
@@ -137,14 +139,46 @@ def write_glb(path, prims, materials, name="model"):
         extra = {}
         if col is not None:
             extra["COLOR_0"] = add(np.asarray(col, np.float32), 34962, 5126, "VEC3")
+        if uv is not None:
+            extra["TEXCOORD_0"] = add(np.asarray(uv, np.float32), 34962, 5126, "VEC2")
+        if tan is not None:
+            t = np.asarray(tan, np.float32).copy()
+            t[:, 0] *= -1; t[:, 3] *= -1                  # mirrored x flips the tangent frame's handedness
+            extra["TANGENT"] = add(t, 34962, 5126, "VEC4")
         ia = add(f.reshape(-1), 34963, 5125, "SCALAR")
         meshes_p.append({"attributes": {"POSITION": pa, "NORMAL": na, **extra}, "indices": ia, "material": mi})
         tri_total += len(f)
+    images = []; textures = []; tex_index = {}
+
+    def texture(kind, size, slot):
+        key = (kind, size, slot)
+        if key not in tex_index:
+            import texgen
+            png = texgen.cached_set(kind, size)[slot]
+            nonlocal bin_
+            while len(bin_) % 4: bin_ += b"\0"
+            off = len(bin_); bin_ += png
+            views.append({"buffer": 0, "byteOffset": off, "byteLength": len(png)})
+            images.append({"bufferView": len(views) - 1, "mimeType": "image/png"})
+            textures.append({"source": len(images) - 1, "sampler": 0})
+            tex_index[key] = len(textures) - 1
+        return tex_index[key]
+
     mats = []
     for m in materials:
         mm = {"name": m["name"], "pbrMetallicRoughness": {
             "baseColorFactor": list(m["color"]), "metallicFactor": m.get("metal", 0.0),
             "roughnessFactor": m.get("rough", 0.6)}}
+        if m.get("tex"):
+            ts = m.get("tex_size", 512)
+            pbr = mm["pbrMetallicRoughness"]
+            pbr["baseColorTexture"] = {"index": texture(m["tex"], ts, "base")}
+            pbr["metallicRoughnessTexture"] = {"index": texture(m["tex"], ts, "orm")}
+            mm["normalTexture"] = {"index": texture(m["tex"], ts, "normal"), "scale": m.get("bump", 1.0)}
+            mm["occlusionTexture"] = {"index": texture(m["tex"], ts, "orm")}
+            # the ORM map carries the variation; factors of 1 let it through
+            pbr["metallicFactor"] = 1.0 if m.get("metal", 0) > 0.05 else 0.0
+            pbr["roughnessFactor"] = 1.0
         if m.get("blend"):
             mm["alphaMode"] = "BLEND"
         if m.get("double"):
@@ -162,6 +196,9 @@ def write_glb(path, prims, materials, name="model"):
            "nodes": [{"name": name, "mesh": 0}, {"name": "__sdk_facing", "children": [0]}],
            "meshes": [{"name": name, "primitives": meshes_p}], "materials": mats,
            "buffers": [{"byteLength": 0}], "bufferViews": views, "accessors": accs}
+    if textures:
+        doc["images"] = images; doc["textures"] = textures
+        doc["samplers"] = [{"magFilter": 9729, "minFilter": 9987, "wrapS": 10497, "wrapT": 10497}]
     used = sorted({k for m in mats for k in m.get("extensions", {})})
     if used:
         doc["extensionsUsed"] = used

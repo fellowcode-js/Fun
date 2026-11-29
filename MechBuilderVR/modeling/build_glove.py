@@ -12,6 +12,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
+from hskit import box_uv  # noqa: E402
 from sdfkit import capsule, rbox, cyl, smin, rot_y, polygonize, split_by_material, write_glb  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "app", "src", "main", "assets", "models")
@@ -19,10 +20,10 @@ INDEX_LEVELS = [0.0, 0.33, 0.66, 1.0]
 GRIP_LEVELS = [0.3, 0.53, 0.77, 1.0]
 
 MATS = [
-    dict(name="glove", color=(0.075, 0.08, 0.095, 1), metal=0.0, rough=0.78),
-    dict(name="plate", color=(0.30, 0.32, 0.36, 1), metal=0.75, rough=0.32),
-    dict(name="accent", color=(0.98, 0.45, 0.06, 1), metal=0.1, rough=0.45),
-    dict(name="pad", color=(0.035, 0.035, 0.04, 1), metal=0.0, rough=0.92),
+    dict(name="glove", color=(0.11, 0.115, 0.13, 1), metal=0.0, rough=0.8, tex="fabric", tex_size=128, tile=0.03),
+    dict(name="plate", color=(0.42, 0.44, 0.48, 1), metal=0.85, rough=0.35, tex="gunmetal", tex_size=128, tile=0.08),
+    dict(name="accent", color=(0.98, 0.45, 0.06, 1), metal=0.2, rough=0.5),
+    dict(name="pad", color=(0.05, 0.05, 0.055, 1), metal=0.0, rough=0.9),
     dict(name="glow", color=(0.2, 0.9, 1.0, 1), metal=0.0, rough=0.4, emissive=(0.25, 1.6, 2.2)),
 ]
 GLOVE, PLATE, ACCENT, PAD, GLOW = range(5)
@@ -83,15 +84,15 @@ def hand_field(index_curl, grip_curl):
         for k in range(3):
             d = smin(d, capsule(p, thumb[k], thumb[k + 1], 0.012 - 0.0012 * k, 0.0105 - 0.0012 * k), 0.008)
         # wrist into cuff
-        cuff_end = WRIST - length_ax * 0.06
-        d = smin(d, capsule(p, WRIST, cuff_end, 0.026, 0.029), 0.012)
+        cuff_end = WRIST - length_ax * 0.05
+        d = smin(d, capsule(p, WRIST, cuff_end, 0.025, 0.026), 0.012)  # rounded end, no open tube
         parts.append((d, GLOVE))
         # gauntlet cuff + accent band + status light
-        parts.append((cyl(p, WRIST - length_ax * 0.052, length_ax, 0.0335, 0.026, 0.004), PAD))
-        parts.append((cyl(p, WRIST - length_ax * 0.020, length_ax, 0.0345, 0.0045, 0.0015), ACCENT))
-        parts.append((rbox(p, WRIST - length_ax * 0.05 + out_ax * 0.033, (0.004, 0.006, 0.012), 0.002, R), GLOW))
+        parts.append((cyl(p, WRIST - length_ax * 0.035, length_ax, 0.0295, 0.014, 0.004), PAD))
+        parts.append((cyl(p, WRIST - length_ax * 0.017, length_ax, 0.0305, 0.0035, 0.0015), ACCENT))
+        parts.append((rbox(p, WRIST - length_ax * 0.035 + out_ax * 0.029, (0.003, 0.005, 0.009), 0.002, R), GLOW))
         # back-of-hand armour plate and knuckle guard
-        parts.append((rbox(p, palm_c + out_ax * 0.016 - length_ax * 0.006, (0.0045, 0.034, 0.036), 0.004, R), PLATE))
+        parts.append((rbox(p, palm_c + out_ax * 0.0145 - length_ax * 0.006, (0.003, 0.03, 0.032), 0.0028, R), PLATE))
         kg = knuckle_mid + out_ax * 0.012 - length_ax * 0.002
         parts.append((capsule(p, kg + up * 0.036, kg - up * 0.034, 0.0075), PLATE))
         # armour on the first finger segments
@@ -115,6 +116,14 @@ def build(side, ii, gi):
     prims = [(pv, pn, pf, m) for m, (pv, pn, pf) in split_by_material(v, n, faces, mat_f, f, keep=0.2).items()]
     if side == "l":  # mirror the right glove
         prims = [(pv * [-1, 1, 1], pn * [-1, 1, 1], pf[:, ::-1], m) for pv, pn, pf, m in prims]
+    out = []
+    for pv, pn, pf, m in prims:
+        if MATS[m].get("tex"):
+            uv, tan = box_uv(pv, pn, MATS[m]["tile"])
+            out.append((pv, pn, pf, m, None, uv, tan))
+        else:
+            out.append((pv, pn, pf, m))
+    prims = out
     name = f"glove_{side}_i{ii}_g{gi}"
     tris = write_glb(os.path.join(OUT, name + ".glb"), prims, MATS, name)
     return name, tris

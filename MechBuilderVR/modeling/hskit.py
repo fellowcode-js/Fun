@@ -113,7 +113,12 @@ class Kit:
             col = np.ones((len(v), 3))
             if occ is not None and not emissive:
                 col[:] = self._ao(v, n, occ)[:, None]
-            prims.append((v, n, f, mi, col))
+            m = self.materials[mi]
+            if m.get("tex"):
+                uv, tan = box_uv(v, n, m.get("tile", 0.5))
+                prims.append((v, n, f, mi, col, uv, tan))
+            else:
+                prims.append((v, n, f, mi, col))
             total += len(f)
         write_glb(path, prims, self.materials, name)
         return total
@@ -179,3 +184,17 @@ def _subdivide(tris, max_edge, depth=6):
         for q in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca)):
             stack.append((np.array(q), n, d + 1))
     return out
+
+
+def box_uv(v, n, tile):
+    """Planar projection along each vertex normal's main axis. Returns (uv Nx2, tangent Nx4)."""
+    v = np.asarray(v, float); n = np.asarray(n, float)
+    axis = np.abs(n).argmax(1)
+    sign = np.sign(n[np.arange(len(n)), axis]); sign[sign == 0] = 1
+    nax = np.zeros_like(n); nax[np.arange(len(n)), axis] = sign
+    b = np.zeros_like(n); b[:, 1] = 1.0
+    b[axis == 1] = [0.0, 0.0, 1.0]
+    t = np.cross(b, nax)
+    uv = np.stack([(v * t).sum(1), (v * b).sum(1)], 1) / tile
+    tan = np.concatenate([t, np.ones((len(v), 1))], 1)
+    return uv, tan
