@@ -31,12 +31,17 @@ Kotlin, Meta Spatial SDK, standalone Quest APK.
 - `mech/CustomParts.kt` + `Workshop.kt` + `WorkshopPanel.kt` the part builder: shapes (box, cylinder, sphere, cone, wedge, pyramid, ring, capsule, hex, dome, pipe), move/tilt/resize with symmetry, 8 colours, saved as JSON in app storage, stats derived from size
 - `mech/MechBaySystem.kt` Y button, mech on the pad, cockpit entry/exit
 
+## v2 changes (orientation, gloves, cockpit entry, models, UI)
+- **Model facing.** The Spatial SDK keeps glTF Z (it flips X), but the code was written assuming it flipped Z, so every model faced backwards. `modeling/fix_orientation.py` wraps each GLB in a root node turned 180 degrees about Y. Run it after regenerating any asset with the old scripts (it skips files already fixed).
+- **Gloves.** `modeling/build_glove.py` makes 16 poses per hand (`glove_{l,r}_i{index}_g{grip}.glb`). The index follows the trigger (pointing / resting / pulled), the other fingers follow the grip, and the curl eases between poses. Placement on the controller: `VrConfig.HAND_TILT_DEGREES`, `HAND_OFFSET_Y`, `HAND_OFFSET_Z`.
+- **Cockpit entry.** `mech/SeatTransition.kt` fades out, puts your real head on the seat's eye point facing forward (standing or seated, anywhere in your play space), then fades in. Exiting fades too.
+- **Cockpit and terminal.** Rebuilt with `modeling/build_cockpit_v2.py` and `modeling/build_terminal_v2.py` (hard-surface kit `modeling/hskit.py` with baked AO in vertex colours).
+- **UI.** All panels share `ui/Theme.kt` (glass panels, hover/press states). Menu, terminal, roster and bay panels render at 1000 dp per metre (`UI_DP_PER_M`); at the SDK default of 500 they were cut off. Panel screenshots without a headset: `./gradlew testDebugUnitTest --tests '*PanelShots*'` writes `app/build/outputs/roborazzi/*.png`.
+
 ## First-run tuning (not tested on a headset yet)
-- Tool tips point at your face: `MODEL_YAW_DEGREES = 180f`
+- Gloves sit too far forward/back or tilted on the controllers: `HAND_OFFSET_Z`, `HAND_OFFSET_Y`, `HAND_TILT_DEGREES`
 - Right stick turns the wrong way: `TURN_SIGN = -1f`
-- Hand or tool rotated in your fist: `MODEL_PITCH_DEGREES`
-- Mech parts look front-to-back flipped (backpack on the front): `GLTF_Z_SIGN = 1f`
-- Cockpit view sits too low or high: `SEATED_EYE_HEIGHT`; looking backwards when you sit: flip the yaw sign in `MechBaySystem.enterCockpit`
+- Cockpit eye point: the torso's `seat` entry in `assets/parts/parts.json` (the head is placed on it automatically)
 - Bay panel doesn't react to pointing: it relies on the SDK's default controller rays, which `MechBaySystem` turns on while the panel is open
 
 ## Models (assets/models)

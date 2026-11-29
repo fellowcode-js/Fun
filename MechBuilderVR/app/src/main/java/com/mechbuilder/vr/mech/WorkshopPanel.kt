@@ -37,12 +37,15 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mechbuilder.vr.ui.Ui
+import com.mechbuilder.vr.ui.HoloChip
+import com.mechbuilder.vr.ui.card
 
-private val Card = Color(0xFF222934)
-private val Hot = Color(0xFFF87010)
-private val Cyan = Color(0xFF29D9FF)
-private val Dim = Color(0xFF8FA0B5)
-private val Warn = Color(0xFFFFC53D)
+private val Card = Ui.Card
+private val Hot = Ui.Hot
+private val Cyan = Ui.Cyan
+private val Dim = Ui.Dim
+private val Warn = Ui.Warn
 
 /** The part builder. With no draft it lists your parts and offers "new"; with a draft it is the shape editor. */
 @Composable
@@ -64,7 +67,7 @@ private fun Library(ctx: android.content.Context) {
     Text("YOUR PARTS", color = Dim, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
     LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       itemsIndexed(Workshop.customs) { _, p ->
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth().card(14.dp).padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
           Column(Modifier.weight(1f)) {
             Text(p.name, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             Text("${Workshop.CATEGORIES.firstOrNull { it.first == p.category }?.second ?: p.category}  ·  ${p.shapes.size} shapes", color = Dim, fontSize = 15.sp)
@@ -159,12 +162,8 @@ private fun Editor(ctx: android.content.Context, d: CustomPartData) {
 }
 
 @Composable
-private fun SmallPill(text: String, on: Boolean = false, onClick: () -> Unit) {
-  Text(
-      text, color = if (on) Color.Black else Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold,
-      modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (on) Cyan else Card).clickable(onClick = onClick).padding(horizontal = 11.dp, vertical = 7.dp),
-  )
-}
+private fun SmallPill(text: String, on: Boolean = false, onClick: () -> Unit) =
+    HoloChip(text, Cyan, on = on, size = 15.sp, onClick = onClick)
 
 @Composable
 private fun FieldRow(f: Field) {
@@ -193,7 +192,7 @@ private fun LinkView(s: Shape) {
     BasicTextField(
         value = typed, onValueChange = { typed = it }, singleLine = true,
         textStyle = TextStyle(color = Color.White, fontSize = 18.sp), cursorBrush = SolidColor(Cyan),
-        modifier = Modifier.width(220.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF0B0E13)).padding(10.dp),
+        modifier = Modifier.width(220.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF070B10)).padding(10.dp),
     )
     Pill("Link", true) { Workshop.setChannel(typed) }
     Pill("Unlink") { typed = ""; Workshop.setChannel("") }

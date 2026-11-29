@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -26,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
@@ -34,44 +36,53 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mechbuilder.vr.ui.Heading
+import com.mechbuilder.vr.ui.HoloButton
+import com.mechbuilder.vr.ui.HoloChip
+import com.mechbuilder.vr.ui.Label
+import com.mechbuilder.vr.ui.Ui
+import com.mechbuilder.vr.ui.card
+import com.mechbuilder.vr.ui.glass
+import com.mechbuilder.vr.ui.inset
 
-private val Bg = Color(0xFF0E1116)
-private val Panel = Color(0xFF181D25)
-private val Card = Color(0xFF222934)
-private val Hot = Color(0xFFF87010)
-private val Cyan = Color(0xFF29D9FF)
-private val Dim = Color(0xFF8FA0B5)
-private val Good = Color(0xFF5BE38A)
-private val Warn = Color(0xFFFFC53D)
-private val Bad = Color(0xFFFF5A4D)
-
-@Composable
-private fun Big(text: String, color: Color = Hot, enabled: Boolean = true, h: Dp = 100.dp, size: TextUnit = 34.sp, onClick: () -> Unit) {
-  Box(
-      Modifier.fillMaxWidth().height(h).clip(RoundedCornerShape(18.dp)).background(if (enabled) color else Color(0xFF39414D))
-          .clickable(enabled = enabled, onClick = onClick),
-      contentAlignment = Alignment.Center,
-  ) { Text(text, color = if (enabled) Color.Black else Dim, fontSize = size, fontWeight = FontWeight.Black) }
-}
+private val Card = Ui.Card
+private val Hot = Ui.Hot
+private val Cyan = Ui.Cyan
+private val Dim = Ui.Dim
+private val Good = Ui.Good
+private val Warn = Ui.Warn
+private val Bad = Ui.Bad
 
 @Composable
-private fun Small(text: String, color: Color = Cyan, enabled: Boolean = true, size: TextUnit = 26.sp, onClick: () -> Unit) {
-  Text(
-      text, color = if (enabled) Color.Black else Dim, fontSize = size, fontWeight = FontWeight.Bold,
-      modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(if (enabled) color else Color(0xFF39414D)).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 22.dp, vertical = 12.dp),
-  )
-}
+private fun Big(text: String, color: Color = Hot, enabled: Boolean = true, h: Dp = 96.dp, size: TextUnit = 32.sp, onClick: () -> Unit) =
+    HoloButton(text, color, enabled, Modifier.fillMaxWidth(), h, size, onClick)
+
+/** Small button; a [Ui.Neutral] colour means "not selected". */
+@Composable
+private fun Small(text: String, color: Color = Cyan, enabled: Boolean = true, size: TextUnit = 24.sp, onClick: () -> Unit) =
+    HoloChip(text, color, on = color != Ui.Neutral, enabled = enabled, size = size, onClick = onClick)
 
 @Composable
 private fun Field(value: String, width: Dp, size: TextUnit = 28.sp, onChange: (String) -> Unit) {
   BasicTextField(
       value = value, onValueChange = onChange, singleLine = true,
-      textStyle = TextStyle(color = Color.White, fontSize = size), cursorBrush = SolidColor(Cyan),
-      modifier = Modifier.width(width).clip(RoundedCornerShape(12.dp)).background(Color(0xFF0B0E13)).border(BorderStroke(2.dp, Color(0xFF3A4452)), RoundedCornerShape(12.dp)).padding(14.dp),
+      textStyle = TextStyle(color = Ui.Text, fontSize = size, fontWeight = FontWeight.SemiBold), cursorBrush = SolidColor(Cyan),
+      modifier = Modifier.width(width).clip(RoundedCornerShape(12.dp)).background(Color(0xFF070B10))
+          .border(BorderStroke(2.dp, Brush.horizontalGradient(listOf(Cyan.copy(alpha = 0.7f), Ui.Line))), RoundedCornerShape(12.dp)).padding(14.dp),
   )
 }
 
 private fun swatch(c: Int) = Color(c)
+
+@Composable
+private fun Key(button: String, what: String) {
+  Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Box(Modifier.size(38.dp).clip(RoundedCornerShape(19.dp)).background(Ui.CardHi).border(BorderStroke(1.5.dp, Cyan.copy(alpha = 0.6f)), RoundedCornerShape(19.dp)), contentAlignment = Alignment.Center) {
+      Text(button, color = Ui.Text, fontSize = 20.sp, fontWeight = FontWeight.Black)
+    }
+    Text(what, color = Ui.Text, fontSize = 22.sp)
+  }
+}
 
 // ============================================================================ shared pieces
 
@@ -89,7 +100,7 @@ private fun ServerList(rows: Int = 6, size: TextUnit = 28.sp) {
   LazyColumn(Modifier.fillMaxWidth().height((rows * 86).dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     items(list, key = { it.key }) { s ->
       Row(
-          Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).padding(14.dp),
+          Modifier.fillMaxWidth().card(14.dp).padding(14.dp),
           verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp),
       ) {
         Column(Modifier.weight(1f)) {
@@ -122,7 +133,7 @@ private fun StatusLine(size: TextUnit = 26.sp) {
 private fun RosterRows(size: TextUnit, rowH: Dp) {
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     GameState.players.forEach { p ->
-      Row(Modifier.fillMaxWidth().height(rowH).clip(RoundedCornerShape(14.dp)).background(Card).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+      Row(Modifier.fillMaxWidth().height(rowH).card(14.dp, selected = p.ready || p.host, accent = Good).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         Box(Modifier.size(size.value.dp * 0.8f).clip(RoundedCornerShape(6.dp)).background(swatch(p.primary)))
         Box(Modifier.size(size.value.dp * 0.8f).clip(RoundedCornerShape(6.dp)).background(swatch(p.secondary)))
         Text(p.name + if (p.host) "  ★" else "", color = Color.White, fontSize = size, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -138,9 +149,9 @@ private fun BotPicker(size: TextUnit = 26.sp) {
   val canEdit = GameState.isHost || !GameState.connected
   Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
     Text("BOTS", color = Dim, fontSize = size)
-    Small("-", Color(0xFF39414D), enabled = canEdit && GameState.botCount > 0, size = size) { GameState.send(Command.SetBots(GameState.botCount - 1)) }
+    Small("-", Ui.Neutral, enabled = canEdit && GameState.botCount > 0, size = size) { GameState.send(Command.SetBots(GameState.botCount - 1)) }
     Text("${GameState.botCount}", color = Color.White, fontSize = size * 1.3f, fontWeight = FontWeight.Black)
-    Small("+", Color(0xFF39414D), enabled = canEdit && GameState.botCount < GameState.MAX_BOTS, size = size) { GameState.send(Command.SetBots(GameState.botCount + 1)) }
+    Small("+", Ui.Neutral, enabled = canEdit && GameState.botCount < GameState.MAX_BOTS, size = size) { GameState.send(Command.SetBots(GameState.botCount + 1)) }
   }
 }
 
@@ -148,21 +159,21 @@ private fun BotPicker(size: TextUnit = 26.sp) {
 @Composable
 private fun MatchSetup(size: TextUnit = 24.sp) {
   val canEdit = GameState.isHost || !GameState.connected
-  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      Text("MODE", color = Dim, fontSize = size)
+  Column(Modifier.fillMaxWidth().inset(16.dp).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Label("Mode", size * 0.75f)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       Mode.values().forEach { m ->
-        Small(m.label, if (GameState.mode == m) Hot else Color(0xFF39414D), enabled = canEdit, size = size) { GameState.send(Command.SetMode(m)) }
+        Small(m.label, if (GameState.mode == m) Hot else Ui.Neutral, enabled = canEdit, size = size * 0.8f) { GameState.send(Command.SetMode(m)) }
       }
     }
-    Text(GameState.mode.blurb, color = Dim, fontSize = size * 0.75f)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-      Text("BOTS", color = Dim, fontSize = size)
+    Text(GameState.mode.blurb, color = Dim, fontSize = size * 0.7f)
+    Label("Bot skill", size * 0.75f)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
       GameState.SKILLS.forEachIndexed { i, label ->
-        Small(label, if (GameState.skill == i) Cyan else Color(0xFF39414D), enabled = canEdit, size = size) { GameState.send(Command.SetSkill(i)) }
+        Small(label, if (GameState.skill == i) Cyan else Ui.Neutral, enabled = canEdit, size = size * 0.8f) { GameState.send(Command.SetSkill(i)) }
       }
     }
-    if (GameState.mode.pvp) BotPicker(size)
+    if (GameState.mode.pvp) BotPicker(size * 0.9f)
   }
 }
 
@@ -182,7 +193,7 @@ private fun Scoreboard(size: TextUnit, rowH: Dp) {
       Text(if (survival) "LIVES" else "D", color = Dim, fontSize = size * 0.7f, modifier = Modifier.width(110.dp))
     }
     rows.forEach { (id, sc) ->
-      Row(Modifier.fillMaxWidth().height(rowH).clip(RoundedCornerShape(12.dp)).background(Card).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+      Row(Modifier.fillMaxWidth().height(rowH).card(12.dp).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
         val teamCol = when (com.mechbuilder.vr.combat.Teams.assign[id]) { TeamIds.RED -> Color(0xFFFF6B5E); TeamIds.BLUE -> Color(0xFF6BA8FF); else -> null }
         Text(sc.name + if (sc.bot) "  (bot)" else "", color = teamCol ?: if (sc.bot) Warn else Color.White, fontSize = size, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
         Text("${sc.kills}", color = Good, fontSize = size, fontWeight = FontWeight.Black, modifier = Modifier.width(80.dp))
@@ -198,23 +209,23 @@ private fun Scoreboard(size: TextUnit, rowH: Dp) {
 /** The floating menu at the start (and from the A button): play, host, find a game, open the mech bay. */
 @Composable
 fun MainMenuPanel() {
-  Row(Modifier.fillMaxSize().clip(RoundedCornerShape(36.dp)).background(Bg).padding(36.dp), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+  Row(Modifier.fillMaxSize().glass(36.dp).padding(36.dp), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
     Column(Modifier.width(560.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-      Text("MECH BUILDER", color = Hot, fontSize = 72.sp, fontWeight = FontWeight.Black)
-      Text("Build it. Code it. Take it to the dunes.", color = Dim, fontSize = 28.sp)
+      Text("MECH BUILDER", color = Hot, fontSize = 68.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+      Text("Build it. Code it. Take it to the dunes.", color = Dim, fontSize = 26.sp)
       Big(if (GameState.connected) "LOBBY" else "PLAY SOLO") { GameState.send(if (GameState.connected) Command.CloseMenu else Command.Solo) }
       Big("HOST A GAME", Cyan, enabled = !GameState.connected && !GameState.connecting) { GameState.send(Command.Host) }
-      Big("MECH BAY", Color(0xFFFACC1A)) { GameState.send(Command.OpenBay) }
-      Big("CLOSE MENU", Color(0xFF39414D), h = 80.dp, size = 28.sp) { GameState.send(Command.CloseMenu) }
+      Big("MECH BAY", Ui.Yellow) { GameState.send(Command.OpenBay) }
+      Big("CLOSE MENU", Ui.Neutral, h = 80.dp, size = 28.sp) { GameState.send(Command.CloseMenu) }
     }
-    Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(24.dp)).background(Panel).padding(28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.weight(1f).fillMaxHeight().inset(24.dp).padding(28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
       if (GameState.stage == Stage.MATCH) {
-        Text("SCOREBOARD", color = Cyan, fontSize = 40.sp, fontWeight = FontWeight.Bold)
+        Heading("SCOREBOARD", Cyan, 36.sp)
         Scoreboard(30.sp, 62.dp)
         Small(if (GameState.isHost || !GameState.connected) "END MATCH" else "LEAVE MATCH", Bad, size = 28.sp) { GameState.send(Command.EndMatch) }
       } else {
       Row(verticalAlignment = Alignment.CenterVertically) {
-        Text("JOIN A GAME", color = Cyan, fontSize = 40.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Heading("JOIN A GAME", Cyan, 36.sp, Modifier.weight(1f))
         Small(if (GameState.browsing) "SEARCHING" else "SEARCH", Cyan) { GameState.send(Command.Browse) }
       }
       if (GameState.connected) {
@@ -229,17 +240,14 @@ fun MainMenuPanel() {
       StatusLine()
     }
     Column(Modifier.width(380.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-      Text("PILOT NAME", color = Dim, fontSize = 24.sp)
+      Label("Pilot name", 20.sp)
       Field(GameState.name, 380.dp) { GameState.name = it.take(14) }
-      Text("Y (left)  mech bay", color = Dim, fontSize = 24.sp)
-      Text("X (left)  tool wheel", color = Dim, fontSize = 24.sp)
-      Text("A (right)  this menu", color = Dim, fontSize = 24.sp)
-      Text("Left stick walks, right stick turns.", color = Dim, fontSize = 24.sp)
-      Text("In the mech: left stick drives,", color = Dim, fontSize = 24.sp)
-      Text("right stick turns, right B jumps.", color = Dim, fontSize = 24.sp)
-      Text("Look to aim, cockpit triggers fire.", color = Dim, fontSize = 24.sp)
-      Text("Hold your gaze on an enemy to lock missiles.", color = Dim, fontSize = 22.sp)
-      if (GameState.stage != Stage.MATCH) MatchSetup(22.sp)
+      Column(Modifier.fillMaxWidth().inset(16.dp).padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Label("Controls", 18.sp)
+        Key("Y", "mech bay"); Key("X", "tool wheel"); Key("A", "this menu")
+        Text("Left stick walks, right stick turns. In the mech, B jumps; look to aim, cockpit triggers fire.", color = Dim, fontSize = 19.sp)
+      }
+      if (GameState.stage != Stage.MATCH) MatchSetup(24.sp)
     }
   }
 }
@@ -249,9 +257,9 @@ fun MainMenuPanel() {
 /** The lobby computer. Same functions as the menu, laid out for a desk monitor. */
 @Composable
 fun TerminalPanel() {
-  Column(Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp)).background(Bg).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+  Column(Modifier.fillMaxSize().glass(20.dp).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-      Text("PILOT TERMINAL", color = Cyan, fontSize = 40.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+      Heading("PILOT TERMINAL", Cyan, 36.sp, Modifier.weight(1f))
       Text(
           when {
               GameState.stage == Stage.MATCH -> "MATCH"
@@ -270,13 +278,13 @@ fun TerminalPanel() {
       GameState.connected || GameState.stage == Stage.LOBBY && GameState.players.isNotEmpty() -> {
         Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
           Column(Modifier.weight(1.3f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("PILOTS", color = Dim, fontSize = 24.sp)
+            Label("Pilots", 20.sp)
             RosterRows(28.sp, 62.dp)
           }
           Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("MAP", color = Dim, fontSize = 24.sp)
+            Label("Map", 20.sp)
             GameState.MAPS.forEach { (id, label) ->
-              Small(label, if (GameState.map == id) Hot else Color(0xFF39414D), enabled = GameState.isHost || !GameState.connected) { GameState.send(Command.PickMap(id)) }
+              Small(label, if (GameState.map == id) Hot else Ui.Neutral, enabled = GameState.isHost || !GameState.connected) { GameState.send(Command.PickMap(id)) }
             }
             MatchSetup(22.sp)
             if (GameState.connected) Big(if (GameState.myReady) "NOT READY" else "READY", if (GameState.myReady) Warn else Good, enabled = !GameState.isHost, h = 80.dp, size = 30.sp) { GameState.send(Command.ToggleReady) }
@@ -291,12 +299,12 @@ fun TerminalPanel() {
             Big("HOST", Cyan, enabled = !GameState.connecting, h = 90.dp, size = 32.sp) { GameState.send(Command.Host) }
             Big("SOLO", Hot, h = 90.dp, size = 32.sp) { GameState.send(Command.Solo) }
             Small(if (GameState.browsing) "SEARCHING" else "SEARCH", Cyan) { GameState.send(Command.Browse) }
-            MatchSetup(20.sp)
           }
           Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("GAMES ON THIS WI-FI", color = Dim, fontSize = 24.sp)
-            ServerList(rows = 3, size = 26.sp)
-            IpJoin(26.sp)
+            Label("Games on this Wi-Fi", 20.sp)
+            ServerList(rows = 2, size = 24.sp)
+            IpJoin(24.sp)
+            MatchSetup(22.sp)
           }
         }
       }
@@ -310,10 +318,10 @@ fun TerminalPanel() {
 /** The big wall board: who is in the lobby and who is ready. Large type, readable from across the hangar. */
 @Composable
 fun RosterPanel() {
-  Column(Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp)).background(Bg).padding(60.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
+  Column(Modifier.fillMaxSize().glass(28.dp).padding(60.dp), verticalArrangement = Arrangement.spacedBy(28.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-      Text("DEPLOYMENT BOARD", color = Hot, fontSize = 110.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
-      Text(GameState.mapLabel.uppercase(), color = Cyan, fontSize = 80.sp, fontWeight = FontWeight.Bold)
+      Heading("DEPLOYMENT BOARD", Hot, 100.sp, Modifier.weight(1f))
+      Text(GameState.mapLabel.uppercase(), color = Cyan, fontSize = 72.sp, fontWeight = FontWeight.Black, letterSpacing = 4.sp)
     }
     Text(
         when {

@@ -39,25 +39,24 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mechbuilder.vr.ui.Ui
+import com.mechbuilder.vr.ui.HoloChip
+import com.mechbuilder.vr.ui.card
 import androidx.compose.foundation.BorderStroke
 import com.mechbuilder.vr.script.ScriptExamples
 
-private val Card = Color(0xFF222934)
-private val FieldBg = Color(0xFF0B0E13)
-private val Hot = Color(0xFFF87010)
-private val Cyan = Color(0xFF29D9FF)
-private val Dim = Color(0xFF8FA0B5)
-private val Bad = Color(0xFFFF5A4D)
-private val Warn = Color(0xFFFFC53D)
-private val Good = Color(0xFF5BE38A)
+private val Card = Ui.Card
+private val FieldBg = Color(0xFF070B10)
+private val Hot = Ui.Hot
+private val Cyan = Ui.Cyan
+private val Dim = Ui.Dim
+private val Bad = Ui.Bad
+private val Warn = Ui.Warn
+private val Good = Ui.Good
 
 @Composable
-private fun Chip(text: String, on: Boolean = false, onClick: () -> Unit) {
-  Text(
-      text, color = if (on) Color.Black else Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold,
-      modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (on) Cyan else Card).clickable(onClick = onClick).padding(horizontal = 11.dp, vertical = 7.dp),
-  )
-}
+private fun Chip(text: String, on: Boolean = false, onClick: () -> Unit) =
+    HoloChip(text, Cyan, on = on, size = 15.sp, onClick = onClick)
 
 @Composable
 private fun TextBox(value: String, modifier: Modifier = Modifier, mono: Boolean = false, singleLine: Boolean = true, onChange: (String) -> Unit) {

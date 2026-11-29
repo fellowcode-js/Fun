@@ -24,21 +24,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mechbuilder.vr.ui.Ui
+import com.mechbuilder.vr.ui.HoloChip
+import com.mechbuilder.vr.ui.card
 import com.mechbuilder.vr.combat.AmmoType
 
-private val FCard = Color(0xFF222934)
-private val FHot = Color(0xFFF87010)
-private val FCyan = Color(0xFF29D9FF)
-private val FDim = Color(0xFF8FA0B5)
-private val FGood = Color(0xFF5BE38A)
+private val FCard = Ui.Card
+private val FHot = Ui.Hot
+private val FCyan = Ui.Cyan
+private val FDim = Ui.Dim
+private val FGood = Ui.Good
 
 @Composable
-private fun FPill(text: String, on: Boolean = false, color: Color = FCyan, onClick: () -> Unit) {
-  Text(
-      text, color = if (on) Color.Black else Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold,
-      modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(if (on) color else FCard).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
-  )
-}
+private fun FPill(text: String, on: Boolean = false, color: Color = FCyan, onClick: () -> Unit) =
+    HoloChip(text, color, on = on, size = 16.sp, onClick = onClick)
 
 @Composable
 private fun Stat(k: String, v: String) {
@@ -64,7 +63,7 @@ fun ForgeView() {
       FPill("+ New weapon", true, FHot) { Forge.newDesign() }
       if (Forge.designs.isEmpty()) Text("No Malyu weapons yet.", color = FDim, fontSize = 16.sp)
       Forge.designs.forEach { w ->
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(FCard).padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.fillMaxWidth().card(12.dp).padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
           Column(Modifier.weight(1f)) {
             Text(w.name, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
             Text(Forge.toPart(w).desc, color = FDim, fontSize = 14.sp)

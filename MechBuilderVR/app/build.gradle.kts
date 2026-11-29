@@ -39,6 +39,15 @@ android {
     targetCompatibility = JavaVersion.VERSION_17
   }
   kotlinOptions { jvmTarget = "17" }
+  testOptions {
+    unitTests.isIncludeAndroidResources = true
+    unitTests.all {
+      it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+      it.systemProperty("robolectric.graphicsMode", "NATIVE")
+      it.systemProperty("roborazzi.test.record", "true")
+      it.maxHeapSize = "3g"
+    }
+  }
 }
 
 dependencies {
@@ -56,6 +65,13 @@ dependencies {
   implementation(libs.meta.spatial.sdk.vr)
 
   testImplementation("junit:junit:4.13.2")
+  // UI screenshots of the Compose panels on the JVM (./gradlew testDebugUnitTest --tests '*PanelShots*')
+  testImplementation("org.robolectric:robolectric:4.14.1")
+  testImplementation("io.github.takahirom.roborazzi:roborazzi:1.43.0")
+  testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.43.0")
+  testImplementation(platform(libs.androidx.compose.bom))
+  testImplementation("androidx.compose.ui:ui-test-junit4")
+  debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
 
 spatial { allowUsageDataCollection.set(false) }

@@ -34,15 +34,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mechbuilder.vr.ui.Heading
+import com.mechbuilder.vr.ui.HoloButton
+import com.mechbuilder.vr.ui.HoloChip
+import com.mechbuilder.vr.ui.HoloTab
+import com.mechbuilder.vr.ui.Label
+import com.mechbuilder.vr.ui.MeterBar
+import com.mechbuilder.vr.ui.Ui
+import com.mechbuilder.vr.ui.card
+import com.mechbuilder.vr.ui.glass
+import com.mechbuilder.vr.ui.inset
 
-private val Bg = Color(0xFF0E1116)
-private val Panel = Color(0xFF181D25)
-private val Card = Color(0xFF222934)
-private val Hot = Color(0xFFF87010)
-private val Cyan = Color(0xFF29D9FF)
-private val Dim = Color(0xFF8FA0B5)
-private val Bad = Color(0xFFFF5A4D)
-private val Warn = Color(0xFFFFC53D)
+private val Card = Ui.Card
+private val Hot = Ui.Hot
+private val Cyan = Ui.Cyan
+private val Dim = Ui.Dim
+private val Bad = Ui.Bad
+private val Warn = Ui.Warn
 
 private val PALETTE = listOf(
     0xFFF87010, 0xFFE03A2E, 0xFFFACC1A, 0xFF4CAF50, 0xFF1E88E5, 0xFF7E57C2,
@@ -54,11 +62,11 @@ fun MechBayPanel() {
   val bp = BayState.blueprint
   val stats = StatCalc.compute(bp)
   Row(
-      Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp)).background(Bg).padding(20.dp),
+      Modifier.fillMaxSize().glass(28.dp).padding(20.dp),
       horizontalArrangement = Arrangement.spacedBy(18.dp),
   ) {
     Tabs(Modifier.width(260.dp).fillMaxHeight())
-    Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(20.dp)).background(Panel).padding(18.dp)) {
+    Box(Modifier.weight(1f).fillMaxHeight().inset(20.dp).padding(18.dp)) {
       when (BayState.page) {
         BayState.Page.PAINT -> PaintView(bp)
         BayState.Page.SAVES -> SavesView()
@@ -74,25 +82,13 @@ fun MechBayPanel() {
 }
 
 @Composable
-private fun TabButton(label: String, on: Boolean, hint: String = "", onClick: () -> Unit) {
-  Box(
-      Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp))
-          .background(if (on) Hot else Panel)
-          .clickable(onClick = onClick).padding(horizontal = 16.dp),
-      contentAlignment = Alignment.CenterStart,
-  ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-      Text(label, color = if (on) Color.Black else Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-      if (hint.isNotEmpty()) Text(hint, color = if (on) Color.Black else Dim, fontSize = 15.sp)
-    }
-  }
-}
+private fun TabButton(label: String, on: Boolean, hint: String = "", onClick: () -> Unit) = HoloTab(label, on, hint, onClick = onClick)
 
 @Composable
 private fun Tabs(modifier: Modifier) {
   val bp = BayState.blueprint
   Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-    Text("MECH BAY", color = Hot, fontSize = 30.sp, fontWeight = FontWeight.Black)
+    Heading("MECH BAY", Hot, 28.sp, Modifier.padding(bottom = 6.dp))
     LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
       if (BayState.inCockpit) {
         item(key = "c_controls") { TabButton("Controls", BayState.page == BayState.Page.CONTROLS, "place + edit") { BayState.page = BayState.Page.CONTROLS } }
@@ -105,14 +101,14 @@ private fun Tabs(modifier: Modifier) {
         if (slot.group != group) {
           group = slot.group
           val g = group
-          item(key = "g_$g") { Text(g.uppercase(), color = Dim, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp)) }
+          item(key = "g_$g") { Label(g, 14.sp, Modifier.padding(top = 8.dp, start = 4.dp)) }
         }
         item(key = slot.name) {
           val hint = if (bp.parts[slot] == null) "empty" else if (bp.part(slot)?.isCustom == true) "★" else ""
           TabButton(slot.label, BayState.page == BayState.Page.SLOT && BayState.slot == slot, hint) { BayState.open(slot) }
         }
       }
-      item(key = "g_tools") { Text("TOOLS", color = Dim, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp)) }
+      item(key = "g_tools") { Label("Tools", 14.sp, Modifier.padding(top = 8.dp, start = 4.dp)) }
       item(key = "workshop") { TabButton("Workshop", BayState.page == BayState.Page.WORKSHOP, "build parts") { BayState.page = BayState.Page.WORKSHOP } }
       item(key = "forge") { TabButton("Weapon Malyu", BayState.page == BayState.Page.FORGE, "build guns") { BayState.page = BayState.Page.FORGE } }
       item(key = "controls") { TabButton("Controls", BayState.page == BayState.Page.CONTROLS, "any number") { BayState.page = BayState.Page.CONTROLS } }
@@ -129,7 +125,7 @@ private fun SlotView(slot: Slot, bp: MechBlueprint) {
   val current = bp.parts[slot]
   Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-      Text(slot.label.uppercase(), color = Cyan, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+      Heading(slot.label.uppercase(), Cyan, 22.sp, Modifier.weight(1f))
       if (slot.mirror() != null) {
         Pill(if (BayState.mirror) "Mirror L/R: on" else "Mirror L/R: off", BayState.mirror) { BayState.mirror = !BayState.mirror }
       }
@@ -146,20 +142,15 @@ private fun SlotView(slot: Slot, bp: MechBlueprint) {
 }
 
 @Composable
-fun Pill(text: String, on: Boolean = false, onClick: () -> Unit) {
-  Text(
-      text, color = if (on) Color.Black else Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold,
-      modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(if (on) Cyan else Card).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
-  )
-}
+fun Pill(text: String, on: Boolean = false, onClick: () -> Unit) = HoloChip(text, Cyan, on = on, size = 18.sp, onClick = onClick)
 
 @Composable
 private fun SizeRow(slot: Slot, s: PartScale) {
   Row(
-      Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Card).padding(10.dp),
+      Modifier.fillMaxWidth().card(14.dp).padding(10.dp),
       horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
   ) {
-    Text("SIZE", color = Dim, fontSize = 16.sp)
+    Label("Size", 15.sp)
     listOf("Wide" to s.x, "Tall" to s.y, "Long" to s.z).forEachIndexed { axis, (label, v) ->
       Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Pill("−") { BayState.nudgeScale(slot, axis, -0.1f) }
@@ -177,8 +168,7 @@ private val SHOWN = listOf("armor" to "Armor", "mass" to "Mass", "power" to "Pow
 @Composable
 private fun PartCard(p: PartDef?, selected: Boolean, onPick: () -> Unit) {
   Column(
-      Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Card)
-          .border(BorderStroke(if (selected) 3.dp else 0.dp, if (selected) Hot else Color.Transparent), RoundedCornerShape(16.dp))
+      Modifier.fillMaxWidth().card(16.dp, selected)
           .clickable(onClick = onPick).padding(16.dp),
       verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
@@ -191,7 +181,7 @@ private fun PartCard(p: PartDef?, selected: Boolean, onPick: () -> Unit) {
         if (v == 0f) return@forEach
         val txt = if (v == v.toInt().toFloat()) v.toInt().toString() else "%.1f".format(v)
         Text("$label ${if (v > 0 && k == "power") "+" else ""}$txt", color = Color.White, fontSize = 16.sp,
-            modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xFF2F3947)).padding(horizontal = 10.dp, vertical = 4.dp))
+            modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Ui.CardHi).padding(horizontal = 10.dp, vertical = 4.dp))
       }
     }
   }
@@ -200,7 +190,7 @@ private fun PartCard(p: PartDef?, selected: Boolean, onPick: () -> Unit) {
 @Composable
 private fun PaintView(bp: MechBlueprint) {
   Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-    Text("PAINT", color = Cyan, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+    Heading("PAINT", Cyan, 22.sp)
     Layer("Primary armor", bp.paint.primary) { BayState.setPaint(bp.paint.copy(primary = it)) }
     Layer("Secondary plates", bp.paint.secondary) { BayState.setPaint(bp.paint.copy(secondary = it)) }
     Layer("Accent stripes", bp.paint.accent) { BayState.setPaint(bp.paint.copy(accent = it)) }
@@ -226,15 +216,15 @@ private fun Layer(label: String, current: Int, onPick: (Int) -> Unit) {
 @Composable
 private fun SavesView() {
   Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-    Text("SAVE / LOAD", color = Cyan, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+    Heading("SAVE / LOAD", Cyan, 22.sp)
     for (i in 0 until 3) {
       val name = "Mech ${i + 1}"
       val exists = BayState.savedNames.contains(name)
-      Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Card).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+      Row(Modifier.fillMaxWidth().card(16.dp, exists, Cyan).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(name + if (exists) "" else "  (empty)", color = Color.White, fontSize = 24.sp, modifier = Modifier.weight(1f))
-        Button(onClick = { BayState.wantsSave = i }, colors = ButtonDefaults.buttonColors(containerColor = Hot, contentColor = Color.Black)) { Text("Save", fontSize = 20.sp) }
+        HoloChip("Save", Hot, size = 20.sp) { BayState.wantsSave = i }
         Spacer(Modifier.width(10.dp))
-        Button(onClick = { BayState.wantsLoad = i }, enabled = exists, colors = ButtonDefaults.buttonColors(containerColor = Cyan, contentColor = Color.Black)) { Text("Load", fontSize = 20.sp) }
+        HoloChip("Load", Cyan, enabled = exists, size = 20.sp) { BayState.wantsLoad = i }
       }
     }
     if (BayState.toast.isNotEmpty()) Text(BayState.toast, color = Warn, fontSize = 18.sp)
@@ -243,8 +233,8 @@ private fun SavesView() {
 
 @Composable
 private fun StatsView(s: MechStats, modifier: Modifier) {
-  Column(modifier.clip(RoundedCornerShape(20.dp)).background(Panel).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    Text("STATS", color = Cyan, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+  Column(modifier.inset(20.dp).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Heading("STATS", Cyan, 22.sp)
     Bar("Weight", "%.0f / %.0f".format(s.load, s.capacity), if (s.capacity > 0) s.load / s.capacity else 0f, if (s.load > s.capacity) Bad else Cyan)
     Bar("Power spare", "%+.0f".format(s.powerBalance), (s.powerBalance / 300f).coerceIn(0f, 1f), if (s.powerBalance < 0) Bad else Cyan)
     Bar("Armor", "%.0f".format(s.armor), (s.armor / 1200f).coerceIn(0f, 1f), Cyan)
@@ -256,11 +246,10 @@ private fun StatsView(s: MechStats, modifier: Modifier) {
     s.problems.forEach { Text("✖ $it", color = Bad, fontSize = 18.sp) }
     s.warnings.forEach { Text("! $it", color = Warn, fontSize = 18.sp) }
     Spacer(Modifier.weight(1f))
-    Button(
-        onClick = { if (BayState.inCockpit) BayState.wantsExit = true else BayState.wantsCockpit = true }, enabled = s.deployable || BayState.inCockpit,
-        modifier = Modifier.fillMaxWidth().height(72.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Hot, contentColor = Color.Black),
-    ) { Text(if (BayState.inCockpit) "EXIT COCKPIT" else "ENTER COCKPIT", fontSize = 24.sp, fontWeight = FontWeight.Black) }
+    HoloButton(
+        if (BayState.inCockpit) "EXIT COCKPIT" else "ENTER COCKPIT", Hot, enabled = s.deployable || BayState.inCockpit,
+        height = 76.dp, size = 26.sp,
+    ) { if (BayState.inCockpit) BayState.wantsExit = true else BayState.wantsCockpit = true }
   }
 }
 
@@ -268,9 +257,9 @@ private fun StatsView(s: MechStats, modifier: Modifier) {
 private fun Bar(label: String, value: String, frac: Float, color: Color) {
   Column {
     Row(Modifier.fillMaxWidth()) {
-      Text(label, color = Color.White, fontSize = 18.sp, modifier = Modifier.weight(1f))
-      Text(value, color = Dim, fontSize = 18.sp)
+      Text(label, color = Ui.Text, fontSize = 18.sp, modifier = Modifier.weight(1f))
+      Text(value, color = Dim, fontSize = 18.sp, fontWeight = FontWeight.Bold)
     }
-    LinearProgressIndicator(progress = { frac.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)), color = color, trackColor = Card)
+    MeterBar(frac, color, 10.dp, Modifier.fillMaxWidth().padding(top = 4.dp))
   }
 }

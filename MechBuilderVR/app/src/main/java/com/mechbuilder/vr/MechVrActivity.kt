@@ -46,6 +46,9 @@ import kotlin.math.sin
  * Entry point. VR + walking + snap turn + gloved hands + the left X tool wheel + the left Y mech bay
  * (customisable mech, paint, cockpit), standing in a plain test arena. Other game systems get registered in [onCreate] the same way these do.
  */
+/** Panel layouts are drawn for 1000 dp per metre (the SDK default of 500 cut them off). */
+const val UI_DP_PER_M = 1000f
+
 class MechVrActivity : AppSystemActivity() {
   private val rig = PlayerRig()
   private val hands = HandSystem()
@@ -73,7 +76,7 @@ class MechVrActivity : AppSystemActivity() {
                 UIPanelSettings(
                     shape = QuadShapeOptions(width = 1.9f, height = 1.1f),
                     style = PanelStyleOptions(themeResourceId = R.style.PanelAppThemeTransparent),
-                    display = DpPerMeterDisplayOptions(),
+                    display = DpPerMeterDisplayOptions(dpPerMeter = UI_DP_PER_M),
                 )
               },
           ),
@@ -84,7 +87,7 @@ class MechVrActivity : AppSystemActivity() {
                 UIPanelSettings(
                     shape = QuadShapeOptions(width = LobbyLayout.MENU_W, height = LobbyLayout.MENU_H),
                     style = PanelStyleOptions(themeResourceId = R.style.PanelAppThemeTransparent),
-                    display = DpPerMeterDisplayOptions(),
+                    display = DpPerMeterDisplayOptions(dpPerMeter = UI_DP_PER_M),
                 )
               },
           ),
@@ -95,7 +98,7 @@ class MechVrActivity : AppSystemActivity() {
                 UIPanelSettings(
                     shape = QuadShapeOptions(width = LobbyLayout.TERMINAL_W, height = LobbyLayout.TERMINAL_H),
                     style = PanelStyleOptions(themeResourceId = R.style.PanelAppThemeTransparent),
-                    display = DpPerMeterDisplayOptions(),
+                    display = DpPerMeterDisplayOptions(dpPerMeter = UI_DP_PER_M),
                 )
               },
           ),
@@ -117,7 +120,7 @@ class MechVrActivity : AppSystemActivity() {
                 UIPanelSettings(
                     shape = QuadShapeOptions(width = LobbyLayout.BOARD_W, height = LobbyLayout.BOARD_H),
                     style = PanelStyleOptions(themeResourceId = R.style.PanelAppThemeTransparent),
-                    display = DpPerMeterDisplayOptions(),
+                    display = DpPerMeterDisplayOptions(dpPerMeter = UI_DP_PER_M),
                 )
               },
           ),

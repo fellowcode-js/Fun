@@ -27,6 +27,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mechbuilder.vr.ui.glass
+import androidx.compose.foundation.border
 
 /** One dot on the radar: x right, y ahead, both -1..1. kind 0 ally, 1 enemy pilot, 2 enemy bot, 3 objective. */
 data class Blip(val x: Float, val y: Float, val kind: Int)
@@ -79,8 +81,7 @@ object HudState {
   var mapMe by mutableStateOf(Triple(0.5f, 0.5f, 0f))
 }
 
-private val Bg = Color(0xE60B0F14)
-private val Dim = Color(0xFF8FA0B5)
+private val Dim = com.mechbuilder.vr.ui.Ui.Dim
 
 private fun zoneColor(p: Int): Color = when {
   p <= 0 -> Color(0xFF2A2F36)
@@ -96,15 +97,14 @@ private fun Bar(label: String, pct: Int, color: Color) {
       Text(label, color = Dim, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
       Text("$pct", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
     }
-    Box(Modifier.fillMaxWidth().height(16.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF1B222B))) {
-      Box(Modifier.fillMaxWidth(pct.coerceIn(0, 100) / 100f).fillMaxHeight().clip(RoundedCornerShape(8.dp)).background(color))
-    }
+    com.mechbuilder.vr.ui.MeterBar(pct / 100f, color, 16.dp)
   }
 }
 
 @Composable
 private fun Chip(label: String, pct: Int, w: Int = 108) {
-  Box(Modifier.width(w.dp).height(42.dp).clip(RoundedCornerShape(8.dp)).background(zoneColor(pct)), contentAlignment = Alignment.Center) {
+  Box(Modifier.width(w.dp).height(42.dp).clip(RoundedCornerShape(10.dp)).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.lerp(zoneColor(pct), Color.White, 0.18f), zoneColor(pct))))
+      .border(1.dp, androidx.compose.ui.graphics.lerp(zoneColor(pct), Color.White, 0.4f), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
     Text(label, color = if (pct <= 0) Color(0xFF66707D) else Color.Black, fontSize = 18.sp, fontWeight = FontWeight.Black)
   }
 }
@@ -112,7 +112,7 @@ private fun Chip(label: String, pct: Int, w: Int = 108) {
 /** The cockpit display: hull, shield, heat, a damage diagram of the mech, your score and the kill feed. */
 @Composable
 fun HudPanel() {
-  Box(Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(Bg).padding(20.dp)) {
+  Box(Modifier.fillMaxSize().then(Modifier.glass(22.dp)).padding(20.dp)) {
     if (GameState.resultTitle.isNotEmpty()) {
       Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(GameState.resultTitle, color = Color(0xFFFFC53D), fontSize = 48.sp, fontWeight = FontWeight.Black)
