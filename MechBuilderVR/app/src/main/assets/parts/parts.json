@@ -10,7 +10,7 @@
      "name": "head",
      "pos": [
       0.0,
-      2.12,
+      2.3,
       -0.18
      ],
      "rot": [
@@ -112,7 +112,7 @@
      "name": "acc_roof",
      "pos": [
       0.0,
-      2.13,
+      2.31,
       0.3
      ],
      "rot": [
@@ -129,7 +129,7 @@
      "name": "acc_brow_l",
      "pos": [
       -0.687,
-      1.96,
+      2.1,
       -0.75
      ],
      "rot": [
@@ -146,7 +146,7 @@
      "name": "acc_brow_r",
      "pos": [
       0.687,
-      1.96,
+      2.1,
       -0.75
      ],
      "rot": [
@@ -207,10 +207,10 @@
      1.55,
      0.1
     ],
-    "height": 2.1
+    "height": 2.28
    },
    "model": "parts/torso_scout.glb",
-   "tris": 6660
+   "tris": 12574
   },
   {
    "id": "torso_frame",
@@ -222,7 +222,7 @@
      "name": "head",
      "pos": [
       0.0,
-      2.27,
+      2.3,
       -0.18
      ],
      "rot": [
@@ -324,7 +324,7 @@
      "name": "acc_roof",
      "pos": [
       0.0,
-      2.28,
+      2.31,
       0.3
      ],
      "rot": [
@@ -341,7 +341,7 @@
      "name": "acc_brow_l",
      "pos": [
       -0.811,
-      2.11,
+      2.1,
       -0.9
      ],
      "rot": [
@@ -358,7 +358,7 @@
      "name": "acc_brow_r",
      "pos": [
       0.811,
-      2.11,
+      2.1,
       -0.9
      ],
      "rot": [
@@ -419,10 +419,10 @@
      1.55,
      0.1
     ],
-    "height": 2.25
+    "height": 2.28
    },
    "model": "parts/torso_frame.glb",
-   "tris": 6648
+   "tris": 12937
   },
   {
    "id": "torso_fortress",
@@ -434,7 +434,7 @@
      "name": "head",
      "pos": [
       0.0,
-      2.47,
+      2.5,
       -0.18
      ],
      "rot": [
@@ -536,7 +536,7 @@
      "name": "acc_roof",
      "pos": [
       0.0,
-      2.48,
+      2.51,
       0.3
      ],
      "rot": [
@@ -553,7 +553,7 @@
      "name": "acc_brow_l",
      "pos": [
       -0.997,
-      2.31,
+      2.3,
       -1.1
      ],
      "rot": [
@@ -570,7 +570,7 @@
      "name": "acc_brow_r",
      "pos": [
       0.997,
-      2.31,
+      2.3,
       -1.1
      ],
      "rot": [
@@ -631,10 +631,10 @@
      1.55,
      0.1
     ],
-    "height": 2.45
+    "height": 2.48
    },
    "model": "parts/torso_fortress.glb",
-   "tris": 6976
+   "tris": 15751
   },
   {
    "id": "legs_biped",
@@ -646,7 +646,7 @@
      "name": "hip",
      "pos": [
       0.0,
-      2.3,
+      2.75,
       0.0
      ],
      "rot": [
@@ -668,10 +668,10 @@
     "power": -10
    },
    "meta": {
-    "height": 2.3
+    "height": 2.75
    },
    "model": "parts/legs_biped.glb",
-   "tris": 9552
+   "tris": 8263
   },
   {
    "id": "legs_heavy",
@@ -683,7 +683,7 @@
      "name": "hip",
      "pos": [
       0.0,
-      2.05,
+      2.45,
       0.0
      ],
      "rot": [
@@ -705,10 +705,10 @@
     "power": -20
    },
    "meta": {
-    "height": 2.05
+    "height": 2.45
    },
    "model": "parts/legs_heavy.glb",
-   "tris": 9640
+   "tris": 9040
   },
   {
    "id": "legs_tracks",
@@ -745,7 +745,7 @@
     "height": 1.0
    },
    "model": "parts/legs_tracks.glb",
-   "tris": 4540
+   "tris": 13219
   },
   {
    "id": "legs_quad",
@@ -757,7 +757,7 @@
      "name": "hip",
      "pos": [
       0.0,
-      1.8,
+      2.1,
       0.0
      ],
      "rot": [
@@ -779,10 +779,10 @@
     "power": -30
    },
    "meta": {
-    "height": 1.8
+    "height": 2.1
    },
    "model": "parts/legs_quad.glb",
-   "tris": 9992
+   "tris": 7752
   },
   {
    "id": "arm_std",
@@ -818,7 +818,7 @@
     "length": 1.25
    },
    "model": "parts/arm_std.glb",
-   "tris": 4156
+   "tris": 3212
   },
   {
    "id": "arm_heavy",
@@ -831,7 +831,7 @@
      "pos": [
       0.0,
       -1.436,
-      -0.794
+      -0.82
      ],
      "rot": [
       0,
@@ -854,7 +854,7 @@
     "length": 1.2
    },
    "model": "parts/arm_heavy.glb",
-   "tris": 4152
+   "tris": 5150
   },
   {
    "id": "arm_light",
@@ -867,7 +867,7 @@
      "pos": [
       0.0,
       -1.613,
-      -0.872
+      -0.82
      ],
      "rot": [
       0,
@@ -890,7 +890,7 @@
     "length": 1.35
    },
    "model": "parts/arm_light.glb",
-   "tris": 3528
+   "tris": 3059
   },
   {
    "id": "head_dome",
@@ -906,7 +906,7 @@
    },
    "meta": {},
    "model": "parts/head_dome.glb",
-   "tris": 1404
+   "tris": 1306
   },
   {
    "id": "head_visor",
@@ -922,7 +922,7 @@
    },
    "meta": {},
    "model": "parts/head_visor.glb",
-   "tris": 620
+   "tris": 1396
   },
   {
    "id": "head_twin",
@@ -938,7 +938,7 @@
    },
    "meta": {},
    "model": "parts/head_twin.glb",
-   "tris": 1096
+   "tris": 1612
   },
   {
    "id": "head_radar",
@@ -954,7 +954,7 @@
    },
    "meta": {},
    "model": "parts/head_radar.glb",
-   "tris": 588
+   "tris": 1388
   },
   {
    "id": "wpn_autocannon",
@@ -972,14 +972,14 @@
    },
    "meta": {
     "muzzle": [
-     0,
-     0.02,
-     -1.55
+     0.0,
+     0.024,
+     -1.888
     ],
     "fire": "gun"
    },
    "model": "parts/wpn_autocannon.glb",
-   "tris": 2092
+   "tris": 1980
   },
   {
    "id": "wpn_railgun",
@@ -997,14 +997,14 @@
    },
    "meta": {
     "muzzle": [
-     0,
      0.0,
-     -2.2
+     0.059,
+     -2.714
     ],
     "fire": "rail"
    },
    "model": "parts/wpn_railgun.glb",
-   "tris": 852
+   "tris": 2709
   },
   {
    "id": "wpn_missile",
@@ -1022,14 +1022,14 @@
    },
    "meta": {
     "muzzle": [
-     0,
-     0.1,
-     -1.0
+     0.0,
+     0.118,
+     -1.121
     ],
     "fire": "missile"
    },
    "model": "parts/wpn_missile.glb",
-   "tris": 1672
+   "tris": 1856
   },
   {
    "id": "wpn_flamer",
@@ -1047,14 +1047,14 @@
    },
    "meta": {
     "muzzle": [
-     0,
-     0.02,
-     -1.15
+     0.0,
+     0.0,
+     -1.357
     ],
     "fire": "flame"
    },
    "model": "parts/wpn_flamer.glb",
-   "tris": 1280
+   "tris": 2053
   },
   {
    "id": "wpn_blade",
@@ -1072,14 +1072,14 @@
    },
    "meta": {
     "muzzle": [
-     0,
-     0,
-     -1.9
+     0.0,
+     0.0,
+     -2.242
     ],
     "fire": "melee"
    },
    "model": "parts/wpn_blade.glb",
-   "tris": 272
+   "tris": 459
   },
   {
    "id": "wpn_shield",
@@ -1105,7 +1105,7 @@
     "fire": "none"
    },
    "model": "parts/wpn_shield.glb",
-   "tris": 676
+   "tris": 1772
   },
   {
    "id": "sh_plate",
@@ -1122,7 +1122,7 @@
     "mountsWeapon": false
    },
    "model": "parts/sh_plate.glb",
-   "tris": 352
+   "tris": 490
   },
   {
    "id": "sh_spike",
@@ -1139,7 +1139,7 @@
     "mountsWeapon": false
    },
    "model": "parts/sh_spike.glb",
-   "tris": 382
+   "tris": 877
   },
   {
    "id": "sh_pod",
@@ -1159,14 +1159,14 @@
    "meta": {
     "mountsWeapon": true,
     "muzzle": [
-     0,
-     0.52,
-     -0.7
+     0.0,
+     0.3,
+     -0.42
     ],
     "fire": "missile"
    },
    "model": "parts/sh_pod.glb",
-   "tris": 916
+   "tris": 1096
   },
   {
    "id": "sh_shield",
@@ -1184,7 +1184,7 @@
     "mountsWeapon": false
    },
    "model": "parts/sh_shield.glb",
-   "tris": 1088
+   "tris": 1166
   },
   {
    "id": "back_thrust",
@@ -1203,17 +1203,17 @@
      [
       -0.35,
       -0.25,
-      0.4
+      0.8
      ],
      [
       0.35,
       -0.25,
-      0.4
+      0.8
      ]
     ]
    },
    "model": "parts/back_thrust.glb",
-   "tris": 932
+   "tris": 2289
   },
   {
    "id": "back_battery",
@@ -1228,7 +1228,7 @@
    },
    "meta": {},
    "model": "parts/back_battery.glb",
-   "tris": 900
+   "tris": 1641
   },
   {
    "id": "back_radiator",
@@ -1243,7 +1243,7 @@
    },
    "meta": {},
    "model": "parts/back_radiator.glb",
-   "tris": 592
+   "tris": 4745
   },
   {
    "id": "back_rockets",
@@ -1261,19 +1261,19 @@
    },
    "meta": {
     "muzzleL": [
-     -0.28,
+     -0.3,
      0.55,
-     -0.6
+     -0.42
     ],
     "muzzleR": [
-     0.28,
+     0.3,
      0.55,
-     -0.6
+     -0.42
     ],
     "fire": "missile"
    },
    "model": "parts/back_rockets.glb",
-   "tris": 912
+   "tris": 2881
   },
   {
    "id": "acc_antenna",
@@ -1288,7 +1288,7 @@
    },
    "meta": {},
    "model": "parts/acc_antenna.glb",
-   "tris": 372
+   "tris": 852
   },
   {
    "id": "acc_searchlight",
@@ -1302,7 +1302,7 @@
    },
    "meta": {},
    "model": "parts/acc_searchlight.glb",
-   "tris": 356
+   "tris": 416
   },
   {
    "id": "acc_lightbar",
@@ -1316,7 +1316,7 @@
    },
    "meta": {},
    "model": "parts/acc_lightbar.glb",
-   "tris": 308
+   "tris": 540
   },
   {
    "id": "acc_smoke",
@@ -1331,7 +1331,7 @@
    },
    "meta": {},
    "model": "parts/acc_smoke.glb",
-   "tris": 340
+   "tris": 548
   },
   {
    "id": "acc_plate",
@@ -1345,7 +1345,7 @@
    },
    "meta": {},
    "model": "parts/acc_plate.glb",
-   "tris": 144
+   "tris": 697
   },
   {
    "id": "acc_sensor",
@@ -1360,7 +1360,7 @@
    },
    "meta": {},
    "model": "parts/acc_sensor.glb",
-   "tris": 228
+   "tris": 588
   },
   {
    "id": "acc_ammo",
@@ -1375,7 +1375,7 @@
    },
    "meta": {},
    "model": "parts/acc_ammo.glb",
-   "tris": 272
+   "tris": 568
   },
   {
    "id": "acc_banner",
@@ -1388,7 +1388,7 @@
    },
    "meta": {},
    "model": "parts/acc_banner.glb",
-   "tris": 176
+   "tris": 988
   },
   {
    "id": "wpn_gatling",
@@ -1406,15 +1406,15 @@
    },
    "meta": {
     "muzzle": [
-     0,
-     0,
-     -1.7
+     0.0,
+     0.024,
+     -2.006
     ],
     "fire": "gun",
     "spin": true
    },
    "model": "parts/wpn_gatling.glb",
-   "tris": 1380
+   "tris": 4169
   },
   {
    "id": "wpn_plasma",
@@ -1432,14 +1432,14 @@
    },
    "meta": {
     "muzzle": [
-     0,
-     0,
-     -1.7
+     0.0,
+     0.047,
+     -2.006
     ],
     "fire": "plasma"
    },
    "model": "parts/wpn_plasma.glb",
-   "tris": 3696
+   "tris": 2789
   },
   {
    "id": "wpn_scatter",
@@ -1457,15 +1457,15 @@
    },
    "meta": {
     "muzzle": [
-     0,
-     0,
-     -1.2
+     0.0,
+     0.0,
+     -1.416
     ],
     "fire": "scatter",
     "pellets": 9
    },
    "model": "parts/wpn_scatter.glb",
-   "tris": 1316
+   "tris": 2414
   },
   {
    "id": "wpn_laser",
@@ -1483,14 +1483,14 @@
    },
    "meta": {
     "muzzle": [
-     0,
-     0,
-     -1.7
+     0.0,
+     0.035,
+     -2.065
     ],
     "fire": "beam"
    },
    "model": "parts/wpn_laser.glb",
-   "tris": 1396
+   "tris": 2233
   },
   {
    "id": "wpn_grenade",
@@ -1508,14 +1508,14 @@
    },
    "meta": {
     "muzzle": [
-     0,
-     0.05,
-     -1.1
+     0.0,
+     0.035,
+     -1.298
     ],
     "fire": "grenade"
    },
    "model": "parts/wpn_grenade.glb",
-   "tris": 956
+   "tris": 2305
   },
   {
    "id": "wpn_piledriver",
@@ -1533,14 +1533,14 @@
    },
    "meta": {
     "muzzle": [
-     0,
-     0,
-     -1.7
+     0.0,
+     0.0,
+     -2.065
     ],
     "fire": "melee"
    },
    "model": "parts/wpn_piledriver.glb",
-   "tris": 990
+   "tris": 2277
   },
   {
    "id": "wpn_tesla",
@@ -1558,14 +1558,14 @@
    },
    "meta": {
     "muzzle": [
-     0,
-     0,
-     -1.1
+     0.0,
+     0.024,
+     -1.357
     ],
     "fire": "arc"
    },
    "model": "parts/wpn_tesla.glb",
-   "tris": 2388
+   "tris": 1773
   },
   {
    "id": "torso_raider",
@@ -1577,7 +1577,7 @@
      "name": "head",
      "pos": [
       0.0,
-      2.02,
+      2.3,
       -0.18
      ],
      "rot": [
@@ -1679,7 +1679,7 @@
      "name": "acc_roof",
      "pos": [
       0.0,
-      2.03,
+      2.31,
       0.3
      ],
      "rot": [
@@ -1696,7 +1696,7 @@
      "name": "acc_brow_l",
      "pos": [
       -0.749,
-      1.86,
+      2.1,
       -0.85
      ],
      "rot": [
@@ -1713,7 +1713,7 @@
      "name": "acc_brow_r",
      "pos": [
       0.749,
-      1.86,
+      2.1,
       -0.85
      ],
      "rot": [
@@ -1774,10 +1774,10 @@
      1.55,
      0.1
     ],
-    "height": 2.0
+    "height": 2.28
    },
    "model": "parts/torso_raider.glb",
-   "tris": 6724
+   "tris": 13468
   },
   {
    "id": "torso_hauler",
@@ -1789,7 +1789,7 @@
      "name": "head",
      "pos": [
       0.0,
-      2.37,
+      2.4,
       -0.18
      ],
      "rot": [
@@ -1891,7 +1891,7 @@
      "name": "acc_roof",
      "pos": [
       0.0,
-      2.38,
+      2.41,
       0.3
      ],
      "rot": [
@@ -1908,7 +1908,7 @@
      "name": "acc_brow_l",
      "pos": [
       -0.935,
-      2.21,
+      2.2,
       -1.05
      ],
      "rot": [
@@ -1925,7 +1925,7 @@
      "name": "acc_brow_r",
      "pos": [
       0.935,
-      2.21,
+      2.2,
       -1.05
      ],
      "rot": [
@@ -1986,10 +1986,10 @@
      1.55,
      0.1
     ],
-    "height": 2.35
+    "height": 2.38
    },
    "model": "parts/torso_hauler.glb",
-   "tris": 7132
+   "tris": 16776
   },
   {
    "id": "legs_strider",
@@ -2001,7 +2001,7 @@
      "name": "hip",
      "pos": [
       0.0,
-      2.6,
+      3.1,
       0.0
      ],
      "rot": [
@@ -2023,10 +2023,10 @@
     "power": -14
    },
    "meta": {
-    "height": 2.6
+    "height": 3.1
    },
    "model": "parts/legs_strider.glb",
-   "tris": 6936
+   "tris": 7791
   },
   {
    "id": "legs_hover",
@@ -2063,7 +2063,7 @@
     "height": 1.1
    },
    "model": "parts/legs_hover.glb",
-   "tris": 3892
+   "tris": 4876
   },
   {
    "id": "arm_claw",
@@ -2100,7 +2100,7 @@
     "length": 1.25
    },
    "model": "parts/arm_claw.glb",
-   "tris": 4420
+   "tris": 3222
   },
   {
    "id": "arm_piston",
@@ -2113,7 +2113,7 @@
      "pos": [
       0.0,
       -1.318,
-      -0.742
+      -0.82
      ],
      "rot": [
       0,
@@ -2136,7 +2136,7 @@
     "length": 1.1
    },
    "model": "parts/arm_piston.glb",
-   "tris": 4176
+   "tris": 5336
   },
   {
    "id": "head_cyclops",
@@ -2152,7 +2152,7 @@
    },
    "meta": {},
    "model": "parts/head_cyclops.glb",
-   "tris": 1016
+   "tris": 1753
   },
   {
    "id": "head_antler",
@@ -2168,7 +2168,7 @@
    },
    "meta": {},
    "model": "parts/head_antler.glb",
-   "tris": 1808
+   "tris": 2764
   },
   {
    "id": "head_bubble",
@@ -2184,7 +2184,7 @@
    },
    "meta": {},
    "model": "parts/head_bubble.glb",
-   "tris": 1400
+   "tris": 1794
   },
   {
    "id": "sh_disc",
@@ -2201,7 +2201,7 @@
     "mountsWeapon": false
    },
    "model": "parts/sh_disc.glb",
-   "tris": 648
+   "tris": 996
   },
   {
    "id": "sh_cannon",
@@ -2221,14 +2221,14 @@
    "meta": {
     "mountsWeapon": true,
     "muzzle": [
-     0,
-     0.5,
-     -1.0
+     0.0,
+     0.38,
+     -1.15
     ],
     "fire": "gun"
    },
    "model": "parts/sh_cannon.glb",
-   "tris": 344
+   "tris": 980
   },
   {
    "id": "sh_rack",
@@ -2248,14 +2248,14 @@
    "meta": {
     "mountsWeapon": true,
     "muzzle": [
-     0,
+     0.0,
      0.5,
-     -0.8
+     -0.45
     ],
     "fire": "missile"
    },
    "model": "parts/sh_rack.glb",
-   "tris": 1260
+   "tris": 1056
   },
   {
    "id": "back_wings",
@@ -2271,7 +2271,7 @@
    },
    "meta": {},
    "model": "parts/back_wings.glb",
-   "tris": 928
+   "tris": 1405
   },
   {
    "id": "back_artillery",
@@ -2290,18 +2290,18 @@
    "meta": {
     "muzzleL": [
      -0.3,
-     0.9,
-     -0.2
+     1.12,
+     -0.35
     ],
     "muzzleR": [
      0.3,
-     0.9,
-     -0.2
+     1.12,
+     -0.35
     ],
     "fire": "mortar"
    },
    "model": "parts/back_artillery.glb",
-   "tris": 944
+   "tris": 1575
   },
   {
    "id": "back_cargo",
@@ -2317,7 +2317,7 @@
    },
    "meta": {},
    "model": "parts/back_cargo.glb",
-   "tris": 396
+   "tris": 1953
   },
   {
    "id": "acc_dish",
@@ -2332,7 +2332,7 @@
    },
    "meta": {},
    "model": "parts/acc_dish.glb",
-   "tris": 384
+   "tris": 732
   },
   {
    "id": "acc_shieldgen",
@@ -2347,7 +2347,7 @@
    },
    "meta": {},
    "model": "parts/acc_shieldgen.glb",
-   "tris": 868
+   "tris": 684
   },
   {
    "id": "acc_gunpod",
@@ -2365,14 +2365,14 @@
    },
    "meta": {
     "muzzle": [
-     0,
-     0.3,
-     -0.4
+     0.0,
+     0.24,
+     -0.45
     ],
     "fire": "gun"
    },
    "model": "parts/acc_gunpod.glb",
-   "tris": 340
+   "tris": 416
   },
   {
    "id": "wpn_flak",
@@ -2391,13 +2391,13 @@
    "meta": {
     "fire": "flak",
     "muzzle": [
-     0,
-     0.05,
-     -1.95
+     0.0,
+     0.024,
+     -2.301
     ]
    },
    "model": "parts/wpn_flak.glb",
-   "tris": 2284
+   "tris": 1878
   },
   {
    "id": "wpn_lance",
@@ -2417,13 +2417,13 @@
    "meta": {
     "fire": "lance",
     "muzzle": [
-     0,
-     0.02,
-     -2.15
+     0.0,
+     0.024,
+     -2.537
     ]
    },
    "model": "parts/wpn_lance.glb",
-   "tris": 5380
+   "tris": 1559
   },
   {
    "id": "sh_swarm",
@@ -2444,14 +2444,14 @@
    "meta": {
     "fire": "swarm",
     "muzzle": [
-     0,
+     0.0,
      0.4,
-     -0.62
+     -0.42
     ],
     "mountsWeapon": true
    },
    "model": "parts/sh_swarm.glb",
-   "tris": 2652
+   "tris": 1740
   },
   {
    "id": "back_mines",
@@ -2472,17 +2472,17 @@
     "fire": "mine",
     "muzzleL": [
      -0.3,
-     0.6,
-     -0.2
+     0.55,
+     0.3
     ],
     "muzzleR": [
      0.3,
-     0.6,
-     -0.2
+     0.55,
+     0.3
     ]
    },
    "model": "parts/back_mines.glb",
-   "tris": 2308
+   "tris": 2221
   }
  ]
 }

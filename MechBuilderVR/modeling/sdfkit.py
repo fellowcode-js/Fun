@@ -150,16 +150,16 @@ def write_glb(path, prims, materials, name="model"):
         tri_total += len(f)
     images = []; textures = []; tex_index = {}
 
-    def texture(kind, size, slot):
-        key = (kind, size, slot)
+    def texture(kind, size, slot, fmt="png"):
+        key = (kind, size, slot, fmt)
         if key not in tex_index:
             import texgen
-            png = texgen.cached_set(kind, size)[slot]
+            png = texgen.cached_set(kind, size, fmt)[slot]
             nonlocal bin_
             while len(bin_) % 4: bin_ += b"\0"
             off = len(bin_); bin_ += png
             views.append({"buffer": 0, "byteOffset": off, "byteLength": len(png)})
-            images.append({"bufferView": len(views) - 1, "mimeType": "image/png"})
+            images.append({"bufferView": len(views) - 1, "mimeType": "image/png" if fmt == "png" else "image/jpeg"})
             textures.append({"source": len(images) - 1, "sampler": 0})
             tex_index[key] = len(textures) - 1
         return tex_index[key]
@@ -170,12 +170,12 @@ def write_glb(path, prims, materials, name="model"):
             "baseColorFactor": list(m["color"]), "metallicFactor": m.get("metal", 0.0),
             "roughnessFactor": m.get("rough", 0.6)}}
         if m.get("tex"):
-            ts = m.get("tex_size", 512)
+            ts = m.get("tex_size", 512); ff = m.get("tex_fmt", "png")
             pbr = mm["pbrMetallicRoughness"]
-            pbr["baseColorTexture"] = {"index": texture(m["tex"], ts, "base")}
-            pbr["metallicRoughnessTexture"] = {"index": texture(m["tex"], ts, "orm")}
-            mm["normalTexture"] = {"index": texture(m["tex"], ts, "normal"), "scale": m.get("bump", 1.0)}
-            mm["occlusionTexture"] = {"index": texture(m["tex"], ts, "orm")}
+            pbr["baseColorTexture"] = {"index": texture(m["tex"], ts, "base", ff)}
+            pbr["metallicRoughnessTexture"] = {"index": texture(m["tex"], ts, "orm", ff)}
+            mm["normalTexture"] = {"index": texture(m["tex"], ts, "normal", ff), "scale": m.get("bump", 1.0)}
+            mm["occlusionTexture"] = {"index": texture(m["tex"], ts, "orm", ff)}
             # the ORM map carries the variation; factors of 1 let it through
             pbr["metallicFactor"] = 1.0 if m.get("metal", 0) > 0.05 else 0.0
             pbr["roughnessFactor"] = 1.0

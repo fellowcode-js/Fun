@@ -110,7 +110,7 @@ def texture_set(kind, n=512, seed=1):
         scr = _scratches(n, 28, seed + 5) * 0.5
         h = -seams * 1.0 + rivets * 0.8 - chips * 0.15 - scr * 0.1 + fine * 0.05
         grime = _blur(seams, 6) * 0.5 + (g - 0.5) * 0.25
-        tint = np.clip(0.92 - grime * 0.5, 0.35, 1.0)
+        tint = np.clip(0.78 - grime * 0.45, 0.3, 0.9)
         base = np.stack([tint] * 3, -1)
         metal_col = np.array([1.0, 1.0, 1.0])  # bare steel: bright, metallic, so chips read as nicks
         bare = np.clip(chips + scr, 0, 1)[..., None]
@@ -189,12 +189,18 @@ def png_bytes(img):
     b = io.BytesIO(); img.save(b, "PNG", optimize=True); return b.getvalue()
 
 
+def jpg_bytes(img, q=88):
+    b = io.BytesIO(); img.save(b, "JPEG", quality=q, subsampling=0, optimize=True); return b.getvalue()
+
+
 _cache = {}
 
 
-def cached_set(kind, n=512):
-    key = (kind, n)
+def cached_set(kind, n=512, fmt="png"):
+    """Encoded images for a texture set. fmt "jpg" is ~5x smaller (used for the 65 mech parts)."""
+    key = (kind, n, fmt)
     if key not in _cache:
         s = texture_set(kind, n)
-        _cache[key] = {k: png_bytes(v) for k, v in s.items()}
+        enc = png_bytes if fmt == "png" else jpg_bytes
+        _cache[key] = {k: enc(v) for k, v in s.items()}
     return _cache[key]

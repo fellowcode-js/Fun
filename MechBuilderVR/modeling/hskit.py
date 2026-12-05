@@ -102,7 +102,7 @@ class Kit:
         if ao:  # vertex AO needs vertices: split long triangles (flat shading is unaffected)
             for mi in tris_by_mat:
                 if "emissive" not in self.materials[mi] and not self.materials[mi].get("noao"):
-                    tris_by_mat[mi] = _subdivide(tris_by_mat[mi], 0.3, depth=2)
+                    tris_by_mat[mi] = _subdivide(tris_by_mat[mi], getattr(self, 'sub_edge', 0.3), depth=getattr(self, 'sub_depth', 2))
         prims = []
         total = 0
         for mi, tl in tris_by_mat.items():
@@ -144,7 +144,7 @@ class Kit:
         grid, lo, vox = occ
         rng = np.random.default_rng(3)
         dirs = rng.normal(size=(rays, 3)); dirs /= np.linalg.norm(dirs, axis=1, keepdims=True)
-        steps = np.array([0.025, 0.05, 0.09, 0.15, 0.24, 0.36])
+        steps = np.array([0.025, 0.05, 0.09, 0.15, 0.24, 0.36]) * getattr(self, '_ao_scale', 1.0)
         weight = np.array([1.0, 0.9, 0.75, 0.55, 0.4, 0.3])
         shade = np.zeros(len(v)); total = np.zeros(len(v))
         for d in dirs:
