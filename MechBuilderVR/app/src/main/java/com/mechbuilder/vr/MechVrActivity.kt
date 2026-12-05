@@ -131,6 +131,7 @@ class MechVrActivity : AppSystemActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     Settings.init(this)
+    com.mechbuilder.vr.career.Profile.init(this)
     PartCatalog.load(this)
     Sfx.init(this)
 

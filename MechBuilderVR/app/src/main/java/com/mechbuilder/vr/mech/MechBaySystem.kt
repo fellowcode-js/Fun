@@ -181,7 +181,7 @@ class MechBaySystem(
 
     if (BayState.wantsCockpit) {
       BayState.wantsCockpit = false
-      if (StatCalc.compute(BayState.blueprint).deployable) enterCockpit()
+      if (StatCalc.compute(BayState.blueprint).deployable && com.mechbuilder.vr.career.Profile.deployable(BayState.blueprint)) enterCockpit()
     }
     if (BayState.wantsExit) {
       BayState.wantsExit = false
@@ -219,7 +219,7 @@ class MechBaySystem(
       val head = getScene().getViewerPose().t
       val dx = head.x - mp.t.x
       val dz = head.z - mp.t.z
-      if (dx * dx + dz * dz < 9f * 9f && StatCalc.compute(BayState.blueprint).deployable) enterCockpit()
+      if (dx * dx + dz * dz < 9f * 9f && StatCalc.compute(BayState.blueprint).deployable && com.mechbuilder.vr.career.Profile.deployable(BayState.blueprint)) enterCockpit()
       return
     }
     val existing = panel

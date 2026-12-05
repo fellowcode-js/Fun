@@ -206,6 +206,24 @@ private fun Scoreboard(size: TextUnit, rowH: Dp) {
 
 // ============================================================================ main menu
 
+/** Rank, credits and lifetime record, with progress to the next rank. */
+@Composable
+private fun CareerCard() {
+  val p = com.mechbuilder.vr.career.Profile
+  Column(Modifier.fillMaxWidth().card(16.dp).padding(horizontal = 18.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Text(p.rankName.uppercase(), color = Ui.Yellow, fontSize = 30.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp, modifier = Modifier.weight(1f))
+      Text("${p.credits} credits", color = Ui.Text, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+    }
+    com.mechbuilder.vr.ui.MeterBar(p.rankProgress, Ui.Yellow, 12.dp)
+    Text(
+        (p.nextRankXp?.let { "${p.xp} / $it XP   " } ?: "${p.xp} XP   MAX RANK   ") +
+            "${p.matches} matches · ${p.wins} wins · ${p.kills} kills / ${p.deaths} deaths",
+        color = Dim, fontSize = 19.sp,
+    )
+  }
+}
+
 /** The floating menu at the start (and from the A button): play, host, find a game, open the mech bay. */
 @Composable
 fun MainMenuPanel() {
@@ -213,6 +231,7 @@ fun MainMenuPanel() {
     Column(Modifier.width(560.dp).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
       Text("MECH BUILDER", color = Hot, fontSize = 68.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
       Text("Build it. Code it. Take it to the dunes.", color = Dim, fontSize = 26.sp)
+      CareerCard()
       Big(if (GameState.connected) "LOBBY" else "PLAY SOLO") { GameState.send(if (GameState.connected) Command.CloseMenu else Command.Solo) }
       Big("HOST A GAME", Cyan, enabled = !GameState.connected && !GameState.connecting) { GameState.send(Command.Host) }
       Big("MECH BAY", Ui.Yellow) { GameState.send(Command.OpenBay) }

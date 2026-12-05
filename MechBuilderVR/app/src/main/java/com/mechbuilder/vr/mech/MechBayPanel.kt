@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mechbuilder.vr.career.Profile
 import com.mechbuilder.vr.ui.Heading
 import com.mechbuilder.vr.ui.HoloButton
 import com.mechbuilder.vr.ui.HoloChip
@@ -172,7 +173,17 @@ private fun PartCard(p: PartDef?, selected: Boolean, onPick: () -> Unit) {
           .clickable(onClick = onPick).padding(16.dp),
       verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
-    Text((p?.name ?: "None") + if (p?.isCustom == true) "  ★" else "", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Text((p?.name ?: "None") + if (p?.isCustom == true) "  ★" else "", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+      if (p != null && !Profile.isOwned(p.id)) {
+        val rankOk = Profile.rankOk(p.id)
+        Text(if (rankOk) "${Profile.price(p.id)} cr" else "Rank ${Profile.RANKS[Profile.rankNeeded(p.id)].name}",
+            color = if (rankOk) Ui.Yellow else Bad, fontSize = 18.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 10.dp))
+        HoloChip(if (Profile.canBuy(p.id)) "BUY" else "LOCKED", if (Profile.canBuy(p.id)) Ui.Good else Ui.Neutral, on = Profile.canBuy(p.id), enabled = true, size = 16.sp) {
+          BayState.toast = Profile.buy(p.id)
+        }
+      }
+    }
     if (p == null) { Text("Leave this slot empty.", color = Dim, fontSize = 18.sp); return@Column }
     Text(p.desc, color = Dim, fontSize = 18.sp)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -273,7 +284,10 @@ private fun SavesView() {
 @Composable
 private fun StatsView(s: MechStats, modifier: Modifier) {
   Column(modifier.inset(20.dp).padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-    Heading("STATS", Cyan, 22.sp)
+    Row(verticalAlignment = Alignment.CenterVertically) {
+      Heading("STATS", Cyan, 22.sp, Modifier.weight(1f))
+      Text("${Profile.credits} cr  ·  ${Profile.rankName}", color = Ui.Yellow, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    }
     Bar("Weight", "%.0f / %.0f".format(s.load, s.capacity), if (s.capacity > 0) s.load / s.capacity else 0f, if (s.load > s.capacity) Bad else Cyan)
     Bar("Power spare", "%+.0f".format(s.powerBalance), (s.powerBalance / 300f).coerceIn(0f, 1f), if (s.powerBalance < 0) Bad else Cyan)
     Bar("Armor", "%.0f".format(s.armor), (s.armor / 1200f).coerceIn(0f, 1f), Cyan)
@@ -282,11 +296,14 @@ private fun StatsView(s: MechStats, modifier: Modifier) {
     Bar("Height", "%.1f m".format(s.height), (s.height / 9f).coerceIn(0f, 1f), Cyan)
     Bar("Heat", "%.0f / %.0f".format(s.heatPerSecond, s.heatCapacity), if (s.heatCapacity > 0) (s.heatPerSecond / s.heatCapacity).coerceIn(0f, 1f) else 0f, Warn)
     Text("Sensors %.1fx   ${if (s.canJump) "Can jump" else "No jump"}   Shield %.0f".format(s.sensorRange, s.shield), color = Dim, fontSize = 17.sp)
+    if (BayState.toast.isNotEmpty() && BayState.page != BayState.Page.SAVES) Text(BayState.toast, color = Warn, fontSize = 17.sp)
+    val locked = Profile.lockedIn(BayState.blueprint)
+    if (locked.isNotEmpty()) Text("✖ Locked: ${locked.joinToString { it.name }}. Buy them (tap a card) or swap them out.", color = Bad, fontSize = 18.sp)
     s.problems.forEach { Text("✖ $it", color = Bad, fontSize = 18.sp) }
     s.warnings.forEach { Text("! $it", color = Warn, fontSize = 18.sp) }
     Spacer(Modifier.weight(1f))
     HoloButton(
-        if (BayState.inCockpit) "EXIT COCKPIT" else "ENTER COCKPIT", Hot, enabled = s.deployable || BayState.inCockpit,
+        if (BayState.inCockpit) "EXIT COCKPIT" else "ENTER COCKPIT", Hot, enabled = (s.deployable && locked.isEmpty()) || BayState.inCockpit,
         height = 76.dp, size = 26.sp,
     ) { if (BayState.inCockpit) BayState.wantsExit = true else BayState.wantsCockpit = true }
   }

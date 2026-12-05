@@ -42,5 +42,23 @@ class PanelShots {
   @Test fun hud() = shot("hud", 0.98f, 0.56f, DP_PER_M) { HudPanel() }
   @Test fun mechBay() = shot("mech_bay", 1.9f, 1.1f) { MechBayPanel() }
 
+  @Test fun settings() {
+    com.mechbuilder.vr.game.GameState.settingsOpen = true
+    shot("settings", LobbyLayout.MENU_W, LobbyLayout.MENU_H) { MainMenuPanel() }
+    com.mechbuilder.vr.game.GameState.settingsOpen = false
+  }
+
+  @Test fun bayParts() {
+    val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+    com.mechbuilder.vr.mech.PartCatalog.load(ctx)
+    com.mechbuilder.vr.mech.BayState.open(com.mechbuilder.vr.mech.Slot.WEAPON_R)
+    shot("bay_parts", 1.9f, 1.1f) { MechBayPanel() }
+  }
+
+  @Test fun bayPaint() {
+    com.mechbuilder.vr.mech.BayState.page = com.mechbuilder.vr.mech.BayState.Page.PAINT
+    shot("bay_paint", 1.9f, 1.1f) { MechBayPanel() }
+  }
+
   companion object { const val DP_PER_M = 500f }
 }

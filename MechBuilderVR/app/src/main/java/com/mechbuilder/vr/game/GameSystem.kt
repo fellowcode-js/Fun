@@ -628,9 +628,23 @@ class GameSystem(
     if (GameState.connected && net.isHost) net.broadcast(JSONObject().put("t", "over").put("title", title).put("lines", JSONArray(lines)))
   }
 
+  /** Career reward for this pilot, from the final scoreboard and the way the headline reads. */
+  private fun payoutLines(title: String): List<String> {
+    val mine = GameState.scores[GameState.myId]
+    val myTeam = com.mechbuilder.vr.combat.Teams.assign[GameState.myId]
+    val up = title.uppercase()
+    val won = when (GameState.mode) {
+      Mode.SURVIVAL -> false
+      Mode.TEAM, Mode.KOTH -> myTeam != null && up.startsWith(teamName(myTeam))
+      else -> up == "${GameState.name.uppercase()} WINS"
+    } || up == "${GameState.name.uppercase()} WINS"
+    val waves = if (GameState.mode == Mode.SURVIVAL) (GameState.wave - 1).coerceAtLeast(0) else 0
+    return com.mechbuilder.vr.career.Profile.award(mine?.kills ?: 0, mine?.deaths ?: 0, won, waves).lines()
+  }
+
   private fun showResult(title: String, lines: List<String>) {
     GameState.resultTitle = title
-    GameState.resultLines = lines
+    GameState.resultLines = payoutLines(title) + lines
     overTimer = 12f
     Sfx.play("match_start", null, 1f, pitch = 0.8f)
   }
