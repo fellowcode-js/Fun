@@ -209,7 +209,7 @@ private fun Radar(modifier: Modifier) {
 private fun TacticalMap() {
   val ctx = androidx.compose.ui.platform.LocalContext.current
   val img = androidx.compose.runtime.remember {
-    runCatching { ctx.assets.open("map/minimap.jpg").use { android.graphics.BitmapFactory.decodeStream(it) }.asImageBitmap() }.getOrNull()
+    runCatching { ctx.assets.open(DesertMap.def(DesertMap.current).minimap).use { android.graphics.BitmapFactory.decodeStream(it) }.asImageBitmap() }.getOrNull()
   }
   Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
     Box(Modifier.fillMaxHeight().aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(Color(0xFF1B1712))) {

@@ -112,7 +112,7 @@ object GameState {
 
   fun say(line: String) { feed = (feed + line).takeLast(5) }
 
-  val MAPS = listOf("desert" to "Dune Basin")
+  val MAPS = listOf("desert" to "Dune Basin", "frost" to "Frost Rift")
   val mapLabel get() = MAPS.firstOrNull { it.first == map }?.second ?: map
 
   private val queue = ConcurrentLinkedQueue<Command>()

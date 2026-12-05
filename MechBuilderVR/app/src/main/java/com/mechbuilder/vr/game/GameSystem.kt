@@ -513,8 +513,8 @@ class GameSystem(
     HudState.edge = kotlin.math.hypot(p.t.x, p.t.z) > Arena.radius - 30f
     // tactical map marks: map x = SDK x, map y (down = south) = -SDK z, over the 1 km square
     if (HudState.mapOpen) {
-      fun mu(x: Float) = ((x + MAP_HALF) / (2 * MAP_HALF)).coerceIn(0f, 1f)
-      fun mv(z: Float) = ((-z + MAP_HALF) / (2 * MAP_HALF)).coerceIn(0f, 1f)
+      fun mu(x: Float) = ((x + DesertMap.half) / (2 * DesertMap.half)).coerceIn(0f, 1f)
+      fun mv(z: Float) = ((-z + DesertMap.half) / (2 * DesertMap.half)).coerceIn(0f, 1f)
       val marks = ArrayList<Blip>()
       for (t in CombatWorld.all()) {
         if (t.id == GameState.myId || !t.alive) continue
@@ -1035,11 +1035,12 @@ class GameSystem(
       )
     } else {
       // desert afternoon: hard warm sun from the same direction the terrain shadows were baked with, cool sky fill
+      val d = DesertMap.def(GameState.map)
       getScene().setLightingEnvironment(
-          ambientColor = Vector3(0.34f, 0.36f, 0.42f),
-          sunColor = Vector3(7.6f, 6.5f, 4.8f),
-          sunDirection = -Vector3(SUN_X, SUN_Y, SUN_Z),
-          environmentIntensity = 0.75f,
+          ambientColor = d.ambient,
+          sunColor = d.sunColor,
+          sunDirection = -d.sunDir,
+          environmentIntensity = d.envIntensity,
       )
     }
   }
@@ -1117,7 +1118,7 @@ class GameSystem(
 
   /** Which pad each pilot starts on: inner ring for Survival, the far ring for PvP, own side in Team Battle. */
   private fun planSpawns(pilots: List<Int>, teams: Map<Int, Int>): Map<Int, Int> {
-    val pads = DesertMap.readSpawns(context)
+    val pads = DesertMap.readSpawns(context, GameState.map)
     val out = LinkedHashMap<Int, Int>()
     val taken = HashSet<Int>()
     for (id in pilots) {
@@ -1149,7 +1150,7 @@ class GameSystem(
     lobby = null
     endCombat()
     bay.clearMech()
-    val loaded = DesertMap.load(context)
+    val loaded = DesertMap.load(context, GameState.map)
     spawnList = loaded.spawns
     desert = loaded
     pickups.load(loaded.pickups)

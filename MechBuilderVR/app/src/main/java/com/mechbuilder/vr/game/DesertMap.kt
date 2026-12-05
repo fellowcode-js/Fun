@@ -30,29 +30,53 @@ object DesertMap {
   private class Grid(val size: Float, val n: Int, val h: FloatArray)
   private var grid: Grid? = null
 
+  /** Files and look of each playable map. [id] matches GameState.MAPS. */
+  class MapDef(val id: String, val label: String, val skyRes: Int, val minimap: String, val sunColor: Vector3, val ambient: Vector3, val sunDir: Vector3, val envIntensity: Float)
+
+  val DEFS = listOf(
+      MapDef("desert", "Dune Basin", R.drawable.skydome_desert, "map/minimap.jpg",
+          Vector3(7.6f, 6.5f, 4.8f), Vector3(0.34f, 0.36f, 0.42f), Vector3(SUN_X, SUN_Y, SUN_Z), 0.75f),
+      MapDef("frost", "Frost Rift", R.drawable.skydome_frost, "map/minimap_frost.jpg",
+          Vector3(5.4f, 5.9f, 6.9f), Vector3(0.40f, 0.46f, 0.58f), Vector3(0.42f, 0.78f, -0.40f), 0.85f),
+  )
+  fun def(id: String) = DEFS.firstOrNull { it.id == id } ?: DEFS[0]
+
+  /** Half the side of the current map, for the overhead map and the play-area ring. */
+  @Volatile var half = 500f
+    private set
+  /** Which map is loaded (or was last loaded). */
+  @Volatile var current = "desert"
+    private set
+
+  // old file names for the desert are kept; other maps use "<id>_terrain.glb" etc.
+  private fun file(map: String, kind: String) = "map/${map}_$kind"
+
   class Loaded(val entities: List<Entity>, val spawns: List<SpawnPoint>, val pickups: List<PickupSpot>)
 
-  fun load(context: Context): Loaded {
+  fun load(context: Context, map: String = "desert"): Loaded {
+    current = map
+    val d = def(map)
     val ents = ArrayList<Entity>()
     // sky
     ents += Entity.create(
         listOf(
             Mesh("mesh://skybox".toUri(), hittable = MeshCollision.NoCollision),
-            Material().apply { baseTextureAndroidResourceId = R.drawable.skydome_desert; unlit = true },
+            Material().apply { baseTextureAndroidResourceId = d.skyRes; unlit = true },
             Transform(Pose(Vector3(0f, 0f, 0f))),
         ),
     )
     // ground
-    ents += Entity.create(listOf(Mesh("apk:///map/desert_terrain.glb".toUri(), hittable = MeshCollision.NoCollision), Transform(Pose(Vector3(0f, 0f, 0f)))))
+    ents += Entity.create(listOf(Mesh("apk:///${file(map, "terrain.glb")}".toUri(), hittable = MeshCollision.NoCollision), Transform(Pose(Vector3(0f, 0f, 0f)))))
 
     // heights, for walking and for shots that hit the ground
-    val hj = JSONObject(read(context, "map/desert_height.json"))
+    val hj = JSONObject(read(context, file(map, "height.json")))
     val arr = hj.getJSONArray("h")
     grid = Grid(hj.getDouble("size").toFloat(), hj.getInt("n"), FloatArray(arr.length()) { arr.getDouble(it).toFloat() })
+    half = hj.getDouble("size").toFloat() / 2f
     Ground.sampler = { x, z -> groundY(x, z) }
 
     // props
-    val layout = JSONObject(read(context, "map/desert_layout.json"))
+    val layout = JSONObject(read(context, file(map, "layout.json")))
     val inst = layout.getJSONArray("instances")
     for (i in 0 until inst.length()) {
       val o = inst.getJSONObject(i)
@@ -105,8 +129,8 @@ object DesertMap {
   }
 
   /** Just the spawn pads, without loading the map (the host plans who starts where before loading). */
-  fun readSpawns(context: Context): List<SpawnPoint> {
-    val layout = JSONObject(read(context, "map/desert_layout.json"))
+  fun readSpawns(context: Context, map: String = "desert"): List<SpawnPoint> {
+    val layout = JSONObject(read(context, file(map, "layout.json")))
     val sp = layout.getJSONArray("spawns")
     return (0 until sp.length()).map { i ->
       val o = sp.getJSONObject(i)

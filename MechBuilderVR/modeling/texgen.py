@@ -182,6 +182,32 @@ def texture_set(kind, n=512, seed=1):
         base = np.stack([v, v, v * 1.02], -1)
         return _pack(base, normal_from_height(_blur(h, 1), 6.0), 0.35 + h * 0.65, 0.5 + (g - 0.5) * 0.2, h * 0.85)
 
+    if kind == "snow":
+        # packed snow: soft drifts, fine sparkle, faint wind ripples
+        rip = np.sin((np.arange(n)[None, :] * 0.35 + g * 18)) * 0.5 + 0.5
+        sp = (fbm(n, 96, 2, seed + 21) > 0.78) * 0.12
+        v = 0.9 + (g - 0.5) * 0.14 + (rip - 0.5) * 0.03 + sp
+        base = np.stack([v * 0.97, v * 0.99, v], -1)
+        h = g * 0.5 + rip * 0.12 + fine * 0.1
+        return _pack(base, normal_from_height(_blur(h, 1), 2.0), one * (0.8 + g * 0.2), 0.72 + (fine - 0.5) * 0.15, one * 0.0)
+
+    if kind == "rock":
+        # cracked grey stone with ridged layers
+        ridged = 1 - np.abs(2 * g - 1)
+        crack = (_scratches(n, 70, seed + 13, (0.05, 0.3)) > 0.3) * 1.0
+        crack = _blur(crack, 1)
+        v = 0.42 + ridged * 0.28 + (fine - 0.5) * 0.18 - crack * 0.25
+        base = np.stack([v * 1.02, v * 0.99, v * 0.95], -1)
+        h = ridged * 0.8 + fine * 0.3 - crack * 0.4
+        return _pack(base, normal_from_height(_blur(h, 1), 5.0), 0.55 + ridged * 0.45 - crack * 0.3, 0.88 - (ridged - 0.5) * 0.1, one * 0.0)
+
+    if kind == "ice":
+        crack = _blur((_scratches(n, 60, seed + 17, (0.1, 0.5)) > 0.3) * 1.0, 1)
+        v = 0.78 + (g - 0.5) * 0.2 - crack * 0.2
+        base = np.stack([v * 0.82, v * 0.93, v], -1)
+        h = g * 0.2 - crack * 0.5
+        return _pack(base, normal_from_height(_blur(h, 1), 1.6), one, 0.12 + crack * 0.4, one * 0.05)
+
     raise ValueError(kind)
 
 
