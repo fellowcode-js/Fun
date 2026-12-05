@@ -187,10 +187,49 @@ private fun PartCard(p: PartDef?, selected: Boolean, onPick: () -> Unit) {
   }
 }
 
+/** Ready-made colour schemes: primary armour, secondary plates, accent stripes. */
+private val PRESETS = listOf(
+    "Hazard" to Triple(0xFFF87010, 0xFF333B47, 0xFFFACC1A),
+    "Forest" to Triple(0xFF4C7A3A, 0xFF2B3A2A, 0xFFC8B560),
+    "Arctic" to Triple(0xFFE9EEF5, 0xFF7C8CA0, 0xFF2EA6D9),
+    "Midnight" to Triple(0xFF1E2A55, 0xFF0E1226, 0xFF2EDBFF),
+    "Crimson" to Triple(0xFFB3202A, 0xFF2A2A2E, 0xFFEAEAEA),
+    "Sandstorm" to Triple(0xFFC9A66B, 0xFF6B5A3A, 0xFFE8E0C8),
+    "Toxic" to Triple(0xFF7ED321, 0xFF1B1F1A, 0xFFF5E62A),
+    "Royal" to Triple(0xFF6A2BC9, 0xFF24203A, 0xFFF5C542),
+)
+
+/** A random but harmonious scheme: one hue for the armour, a dark desaturated plate colour and a contrasting accent. */
+private fun randomScheme(): PaintScheme {
+  val h = (Math.random() * 360).toFloat()
+  fun hsv(hue: Float, s: Float, v: Float) = android.graphics.Color.HSVToColor(floatArrayOf(((hue % 360f) + 360f) % 360f, s, v))
+  return PaintScheme(
+      primary = hsv(h, 0.55f + (Math.random() * 0.4).toFloat(), 0.7f + (Math.random() * 0.3).toFloat()),
+      secondary = hsv(h + 20f, 0.25f, 0.18f + (Math.random() * 0.15).toFloat()),
+      accent = hsv(h + 150f + (Math.random() * 60).toFloat(), 0.85f, 0.95f),
+  )
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun PaintView(bp: MechBlueprint) {
   Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
     Heading("PAINT", Cyan, 22.sp)
+    Label("Presets")
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      PRESETS.forEach { (name, c) ->
+        Row(
+            Modifier.card(12.dp, selected = bp.paint.primary == c.first.toInt() && bp.paint.secondary == c.second.toInt())
+                .clickable { BayState.setPaint(PaintScheme(c.first.toInt(), c.second.toInt(), c.third.toInt())) }.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          listOf(c.first, c.second, c.third).forEach { Box(Modifier.size(18.dp).clip(RoundedCornerShape(5.dp)).background(Color(it.toInt()))) }
+          Text(name, color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        }
+      }
+      Pill("Random", false) { BayState.setPaint(randomScheme()) }
+      Pill("Swap 1 / 2", false) { BayState.setPaint(bp.paint.copy(primary = bp.paint.secondary, secondary = bp.paint.primary)) }
+    }
     Layer("Primary armor", bp.paint.primary) { BayState.setPaint(bp.paint.copy(primary = it)) }
     Layer("Secondary plates", bp.paint.secondary) { BayState.setPaint(bp.paint.copy(secondary = it)) }
     Layer("Accent stripes", bp.paint.accent) { BayState.setPaint(bp.paint.copy(accent = it)) }

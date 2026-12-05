@@ -130,6 +130,7 @@ class MechVrActivity : AppSystemActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    Settings.init(this)
     PartCatalog.load(this)
     Sfx.init(this)
 
@@ -146,6 +147,7 @@ class MechVrActivity : AppSystemActivity() {
     // hands and tools last, after everything that moves the play space this frame (see RigMotion)
     systemManager.registerSystem(hands)
     systemManager.registerSystem(ToolSystem())
+    systemManager.registerSystem(ComfortSystem())
   }
 
   override fun onSceneReady() {

@@ -216,10 +216,15 @@ fun MainMenuPanel() {
       Big(if (GameState.connected) "LOBBY" else "PLAY SOLO") { GameState.send(if (GameState.connected) Command.CloseMenu else Command.Solo) }
       Big("HOST A GAME", Cyan, enabled = !GameState.connected && !GameState.connecting) { GameState.send(Command.Host) }
       Big("MECH BAY", Ui.Yellow) { GameState.send(Command.OpenBay) }
-      Big("CLOSE MENU", Ui.Neutral, h = 80.dp, size = 28.sp) { GameState.send(Command.CloseMenu) }
+      Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        HoloButton(if (GameState.settingsOpen) "BACK" else "SETTINGS", Ui.Neutral, modifier = Modifier.weight(1f), height = 80.dp, size = 26.sp) { GameState.settingsOpen = !GameState.settingsOpen }
+        HoloButton("CLOSE", Ui.Neutral, modifier = Modifier.weight(1f), height = 80.dp, size = 26.sp) { GameState.settingsOpen = false; GameState.send(Command.CloseMenu) }
+      }
     }
     Column(Modifier.weight(1f).fillMaxHeight().inset(24.dp).padding(28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-      if (GameState.stage == Stage.MATCH) {
+      if (GameState.settingsOpen) {
+        com.mechbuilder.vr.ui.SettingsView()
+      } else if (GameState.stage == Stage.MATCH) {
         Heading("SCOREBOARD", Cyan, 36.sp)
         Scoreboard(30.sp, 62.dp)
         Small(if (GameState.isHost || !GameState.connected) "END MATCH" else "LEAVE MATCH", Bad, size = 28.sp) { GameState.send(Command.EndMatch) }

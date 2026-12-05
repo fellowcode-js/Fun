@@ -65,6 +65,7 @@ dependencies {
   implementation(libs.meta.spatial.sdk.vr)
 
   testImplementation("junit:junit:4.13.2")
+  testImplementation("org.json:json:20231013") // the Android stubs of org.json do nothing on the JVM
   // UI screenshots of the Compose panels on the JVM (./gradlew testDebugUnitTest --tests '*PanelShots*')
   testImplementation("org.robolectric:robolectric:4.14.1")
   testImplementation("io.github.takahirom.roborazzi:roborazzi:1.43.0")

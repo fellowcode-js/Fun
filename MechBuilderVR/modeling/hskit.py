@@ -32,7 +32,7 @@ class Kit:
             p = p @ np.asarray(R).T
         p = p + np.asarray(c, float)
         ext = p.max(0) - p.min(0)
-        if ext.min() < 0.015:  # paper-thin trims and decals would shade the surface they sit on
+        if ext.min() < getattr(self, 'thin', 0.015):  # paper-thin trims and decals would shade the surface they sit on
             occlude = False
         self.parts.append((p, self.mat_index[mat], occlude))
         return self
@@ -124,7 +124,7 @@ class Kit:
         return total
 
     def _occupancy(self, voxel):
-        allp = np.concatenate([p for p, _, o in self.parts if o])
+        allp = np.concatenate([p for p, _, o in self.parts if o] or [p for p, _, o in self.parts])
         lo = allp.min(0) - 0.05; hi = allp.max(0) + 0.05
         n = np.ceil((hi - lo) / voxel).astype(int) + 1
         grid = np.zeros(n, bool)

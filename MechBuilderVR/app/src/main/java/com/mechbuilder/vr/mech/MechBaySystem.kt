@@ -5,6 +5,8 @@ import com.mechbuilder.vr.Body
 import com.mechbuilder.vr.HandReading
 import com.mechbuilder.vr.PlayerRig
 import com.mechbuilder.vr.Pointer
+import com.mechbuilder.vr.Settings
+import com.mechbuilder.vr.Comfort
 import com.mechbuilder.vr.RigMotion
 import com.mechbuilder.vr.Sticks
 import com.mechbuilder.vr.add
@@ -477,11 +479,11 @@ class MechBaySystem(
     stickX = sx; stickY = sy
     val turn = Sticks.turn(right)
     val heavy = (b.stats.mass / 60f).coerceIn(0f, 1f)
-    if (VrConfig.MECH_SMOOTH_TURN) {
+    if (Settings.mechSmoothTurn) {
       mechYawDeg += turn * VrConfig.TURN_SIGN * (75f - 25f * heavy) * sf * dt
     } else if (turn != 0f && !snapLatched) {
       snapLatched = true
-      mechYawDeg += turn * VrConfig.TURN_SIGN * VrConfig.SNAP_TURN_DEGREES
+      mechYawDeg += turn * VrConfig.TURN_SIGN * Settings.snapTurnDeg
     }
     if (turn == 0f) snapLatched = false
 
@@ -547,6 +549,8 @@ class MechBaySystem(
       if (stridePhase >= 1f) { stridePhase -= 1f; Sfx.play("footstep", pose.t, 0.9f, reach = 70f); Vfx.dust(pose.t, 0.25f) }
     }
     driveMoved = sp > 0.1f
+    Comfort.drive = (sp / 12f).coerceIn(0f, 1f) * 0.8f
+    if (Settings.mechSmoothTurn) Comfort.turn = max(Comfort.turn, kotlin.math.abs(turn) * 0.7f) else if (turn != 0f && snapLatched) Comfort.turn = 1f
   }
 
   /**

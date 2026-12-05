@@ -342,6 +342,7 @@ class MechBrain : ScriptHost {
       Combat.shots.fire(spec, origin, dir, shooter, lock)
       onShot?.invoke(spec, origin, dir, lock?.id)
     }
+    if (muzzles.isNotEmpty()) com.mechbuilder.vr.Haptics.recoil(slot, part.stat("damage"))
   }
 
   private var lastDt = 0f

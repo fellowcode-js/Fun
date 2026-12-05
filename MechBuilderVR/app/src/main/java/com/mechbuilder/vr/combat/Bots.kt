@@ -257,7 +257,7 @@ class Bot(
     val hill = if (repair == null && obj != null && tFar && kotlin.math.hypot(obj.x - x, obj.z - z) > 5f) obj else null
 
     if (t != null || repair != null || hill != null) {
-      val aimAt = t?.let { (it as? MechBody)?.aimPoint ?: it.spheres().first().c }
+      val aimAt = t?.let { (it as? MechBody)?.aimPoint ?: it.spheres().firstOrNull()?.c }
       val sees = aimAt != null && Obstacles.lineOfSight(eye, aimAt)
       blindTime = if (sees) 0f else blindTime + dt
       val goal = repair ?: hill ?: aimAt!!

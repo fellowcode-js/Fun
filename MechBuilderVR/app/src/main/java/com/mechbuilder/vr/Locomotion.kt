@@ -94,7 +94,8 @@ class MechLocomotionSystem(private val rig: PlayerRig) : SystemBase() {
       pivotX = h.x
       pivotZ = h.z
       pivotFrames = 3
-      rig.yawDegrees += turn * VrConfig.SNAP_TURN_DEGREES * VrConfig.TURN_SIGN
+      rig.yawDegrees += turn * Settings.snapTurnDeg * VrConfig.TURN_SIGN
+      Comfort.turn = 1f
       changed = true
     }
 
@@ -131,6 +132,7 @@ class MechLocomotionSystem(private val rig: PlayerRig) : SystemBase() {
       changed = true
     }
 
+    Comfort.walk = (kotlin.math.sqrt(vx * vx + vz * vz) / VrConfig.WALK_SPEED).coerceIn(0f, 1f)
     if (changed) rig.apply(getScene())
   }
 }

@@ -27,9 +27,25 @@ MATS = [
 ]
 
 
+PLAIN = [{k: v for k, v in m.items() if k not in ("tex", "tile", "tex_size", "tex_fmt")} for m in MATS] + [
+    dict(name="ctl_red", color=(0.9, 0.12, 0.1, 1), metal=0.0, rough=0.35),
+    dict(name="ctl_green", color=(0.15, 0.8, 0.25, 1), metal=0.0, rough=0.35),
+    dict(name="ctl_blue", color=(0.15, 0.45, 0.95, 1), metal=0.0, rough=0.35),
+    dict(name="ctl_yellow", color=(0.98, 0.8, 0.1, 1), metal=0.0, rough=0.35),
+    dict(name="ctl_white", color=(0.92, 0.92, 0.92, 1), metal=0.0, rough=0.35),
+    dict(name="g_red", color=(0.9, 0.12, 0.1, 1), emissive=(2.4, 0.3, 0.25)),
+    dict(name="g_green", color=(0.15, 0.8, 0.25, 1), emissive=(0.4, 2.0, 0.6)),
+    dict(name="g_blue", color=(0.15, 0.45, 0.95, 1), emissive=(0.4, 1.1, 2.4)),
+    dict(name="g_yellow", color=(0.98, 0.8, 0.1, 1), emissive=(2.4, 1.9, 0.2)),
+    dict(name="g_white", color=(0.92, 0.92, 0.92, 1), emissive=(2.2, 2.2, 2.2)),
+    dict(name="orange", color=(0.9, 0.38, 0.06, 1), metal=0.3, rough=0.45),
+    dict(name="screen_dark", color=(0.01, 0.025, 0.035, 1), metal=0.0, rough=0.15),
+]
+
+
 class M(Kit):
-    def __init__(self):
-        super().__init__(MATS)
+    def __init__(self, mats=None):
+        super().__init__(mats or MATS)
         self._mirror_from = None
 
     # ---- mirroring ---------------------------------------------------------------------------------

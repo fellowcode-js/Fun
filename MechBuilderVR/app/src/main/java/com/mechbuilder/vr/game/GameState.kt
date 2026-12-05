@@ -63,6 +63,8 @@ sealed class Command {
 object GameState {
   var stage by mutableStateOf(Stage.MENU)
   var menuOpen by mutableStateOf(true)
+  /** The main menu shows the settings instead of the lobby list. */
+  var settingsOpen by mutableStateOf(false)
   var name by mutableStateOf("Pilot${(100..999).random()}")
   var status by mutableStateOf("")
   var servers by mutableStateOf(listOf<ServerInfo>())
