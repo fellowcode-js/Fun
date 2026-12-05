@@ -31,6 +31,14 @@ Kotlin, Meta Spatial SDK, standalone Quest APK.
 - `mech/CustomParts.kt` + `Workshop.kt` + `WorkshopPanel.kt` the part builder: shapes (box, cylinder, sphere, cone, wedge, pyramid, ring, capsule, hex, dome, pipe), move/tilt/resize with symmetry, 8 colours, saved as JSON in app storage, stats derived from size
 - `mech/MechBaySystem.kt` Y button, mech on the pad, cockpit entry/exit
 
+## v5 changes (mechs, map, career, settings)
+- **All 65 mech parts rebuilt** by `modeling/build_mechs_v2.py` (needs numpy, scipy, scikit-image, Pillow): `mkit.py` (helpers), `mech_torso.py`, `mech_legs.py`, `mech_gear.py` (arms, heads, weapons, shoulders, backpacks, accessories). Same ids, names and stats; the script patches socket heights, hands, muzzles and flames in `parts.json` (it writes the game's old z-flipped convention). Stance is taller and heads and weapons are larger. Textures are embedded JPEGs from `texgen.py`.
+- **Cockpit controls** rebuilt by `modeling/build_controls_v2.py` (same footprints and pivots). The hand tools keep their older models (`--tools` rebuilds them).
+- **Career** (`career/Profile.kt`): credits and XP from every match, ranks Cadet..Legend, starter kit free, other parts priced by tier with rank gates; buy from the bay (tap BUY on a card), preview locked parts but you cannot deploy with them. Rewards are appended to the match result.
+- **Frost Rift**, a second map: `modeling/build_map_frost.py` generates terrain, height grid, props, layout, sky and minimap. Pick it on the terminal. `DesertMap.DEFS` lists the maps and their lighting.
+- **Settings** (`Settings.kt`, shown from the main menu): snap angle, mech turning, comfort vignette, rumble, volume. **Comfort vignette** (`ComfortSystem.kt`), **weapon recoil haptics** (`Haptics.recoil`), **paint presets / random / swap** in the bay.
+- Tests: `PartsIntegrityTest` (every part has a model, sockets and muzzles), `MapDataTest`, `ProfileTest`.
+
 ## v2 changes (orientation, gloves, cockpit entry, models, UI)
 - **Model facing.** The Spatial SDK keeps glTF Z (it flips X), but the code was written assuming it flipped Z, so every model faced backwards. `modeling/fix_orientation.py` wraps each GLB in a root node turned 180 degrees about Y. Run it after regenerating any asset with the old scripts (it skips files already fixed).
 - **Gloves.** `modeling/build_glove.py` makes 16 poses per hand (`glove_{l,r}_i{index}_g{grip}.glb`). The index follows the trigger (pointing / resting / pulled), the other fingers follow the grip, and the curl eases between poses. Placement on the controller: `VrConfig.HAND_TILT_DEGREES`, `HAND_OFFSET_Y`, `HAND_OFFSET_Z`.
