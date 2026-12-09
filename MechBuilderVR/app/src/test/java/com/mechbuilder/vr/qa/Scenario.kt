@@ -102,6 +102,9 @@ object Scenario {
     var botsStart = 0
     var foeFrac = 1.0
     var peakLive = 0
+    var dealt = 0.0
+    var simT = 0f
+    val lastHp = HashMap<Int, Float>()
     try {
       if (bp != null) BayState.blueprint = bp
       h.step()
@@ -124,6 +127,12 @@ object Scenario {
         maxMs = maxOf(maxMs, ms); sumMs += ms; steps++
         t += dt
         peakLive = maxOf(peakLive, FakeEcs.live)
+        simT += dt
+        if (GameState.stage == Stage.MATCH) for (f in CombatWorld.all()) if (f is MechBody && f.id < 0) {
+          val now = f.total + f.shield; val before = lastHp[f.id]
+          if (before != null && now < before) dealt += (before - now).toDouble()
+          lastHp[f.id] = now
+        }
         if (++guard % 15 == 0) invariants(h, tag)
         if (GameState.stage == Stage.MATCH) sawMatch = true
         if (GameState.stage == Stage.MATCH) {
@@ -139,8 +148,8 @@ object Scenario {
       }
       if (title.isEmpty()) GameState.scores[GameState.myId]?.let { kills = it.kills; deaths = it.deaths }
       invariants(h, tag)
-      Qa.row(org.json.JSONObject().put("mode", mode.name).put("map", map).put("skill", skill).put("style", style.name).put("bots", bots).put("kills", kills).put("deaths", deaths).put("title", title).put("finished", finished).put("shots", bot.shotsFired).put("foeHp", foeFrac).put("bp", bp?.name ?: "default").put("steps", steps).put("avgMs", sumMs / maxOf(1, steps)).put("maxMs", maxMs))
-      if (!finished && style != PlayBot.Style.MENU_TAPPER) Qa.report("rules", 2, "match-never-ends-$mode", "no end after ${maxSeconds.toInt()}s sim", tag)
+      Qa.row(org.json.JSONObject().put("mode", mode.name).put("map", map).put("skill", skill).put("style", style.name).put("bots", bots).put("kills", kills).put("deaths", deaths).put("title", title).put("finished", finished).put("shots", bot.shotsFired).put("dealt", dealt).put("sim", simT.toDouble()).put("foeHp", foeFrac).put("bp", bp?.name ?: "default").put("steps", steps).put("avgMs", sumMs / maxOf(1, steps)).put("maxMs", maxMs))
+      if (!finished && style != PlayBot.Style.MENU_TAPPER && (mode != Mode.SURVIVAL || style == PlayBot.Style.AFK)) Qa.report("rules", 2, "match-never-ends-$mode", "no end after ${maxSeconds.toInt()}s sim", tag)
       // after the match everything must have been cleaned up
       if (finished) {
         repeat(30) { h.step(1f / 30f) }

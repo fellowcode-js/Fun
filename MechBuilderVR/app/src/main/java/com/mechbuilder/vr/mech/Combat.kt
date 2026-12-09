@@ -201,6 +201,7 @@ class Projectiles {
 
   /** Throws decoy flares from [pos]. Missiles chasing [ownerId] will mostly go for the flares instead. */
   fun flares(ownerId: Int, pos: Vector3, facing: Vector3) {
+    if (flares.size > 48) return // a flood of flare messages cannot flood the scene
     repeat(6) {
       val v = Vector3((rng.nextFloat() - 0.5f) * 10f - facing.x * 4f, 6f + rng.nextFloat() * 5f, (rng.nextFloat() - 0.5f) * 10f - facing.z * 4f)
       flares += Flare(ball(pos, Vector3(0.18f, 0.18f, 0.18f), Quaternion(0f, 0f, 0f), Color4(1f, 0.85f, 0.5f, 1f)), pos, v, 3.2f)

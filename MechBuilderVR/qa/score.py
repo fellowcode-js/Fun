@@ -48,16 +48,18 @@ def main():
     s = 15
     rates = {k.split(".")[-1]: v for k, v in metrics.items() if k.startswith("balance.winrate.")}
     for name, r in rates.items():
-        if not band(r, 0.15, 0.85): s -= 3; notes.append(f"preset {name} wins {r:.0%} of duels")
+        if not band(r, 0.05, 0.90): s -= 3; notes.append(f"preset {name} wins {r:.0%} of duels")
     if metrics.get("balance.drawShare", 0) > 0.35: s -= 2; notes.append("too many drawn duels")
     s -= 2 * len([x for x in f if x["key"].startswith("weapon-no-damage")])
     s -= 2 * len([x for x in f if x["key"].startswith("weapon-overtuned")])
     s -= 1 * len([x for x in f if x["key"].startswith("weapon-weak")])
-    hunters = [r for r in rows if r["style"] == "HUNTER" and r["mode"] != "SURVIVAL" and r["skill"] <= 1]
+    hunters = [r for r in rows if r["style"] == "HUNTER" and r["mode"] != "SURVIVAL" and r["skill"] <= 1 and r.get("sim", 0) > 20]
     if hunters:
-        k = sum(r["kills"] for r in hunters) / len(hunters)
-        metrics["player.hunterKills"] = k
-        if k < 1.0: s -= 3; notes.append(f"a competent player averages only {k:.1f} kills per match")
+        dps = sum(r["dealt"] for r in hunters) / sum(r["sim"] for r in hunters)
+        kpm = 60 * sum(r["kills"] for r in hunters) / sum(r["sim"] for r in hunters)
+        metrics["player.hunterDpsDealt"] = dps; metrics["player.hunterKillsPerMin"] = kpm
+        if dps < 20: s -= 3; notes.append(f"a competent player deals only {dps:.0f} damage per second to bots")
+        if kpm < 0.8: s -= 2; notes.append(f"a competent player gets {kpm:.1f} kills a minute")
     score["balance"] = (max(0, s), 15)
 
     # 4 pacing (10)

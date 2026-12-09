@@ -99,9 +99,10 @@ class QaBalanceTest {
       val startHp = dummy.total + dummy.shield
       val idx = when (slot) { Slot.WEAPON_R -> 1; Slot.SHOULDER_R -> 3; else -> 4 }
       var t = 0f; var fired = 0
+      val charges = part.stat("charge") > 0f
       try {
         while (t < 20f) {
-          brain.trigger(idx); brain.update(1f / 30f, asm, me.pose); Combat.shots.update(1f / 30f); dummy.update(1f / 30f)
+          if (charges) { if ((t % 1.6f) < 1.3f) brain.trigger(idx) } else brain.trigger(idx); brain.update(1f / 30f, asm, me.pose); Combat.shots.update(1f / 30f); dummy.update(1f / 30f)
           t += 1f / 30f; if (!dummy.alive) break
           if ((t * 30).toInt() % 10 == 0) FakeEcs.forget()
         }

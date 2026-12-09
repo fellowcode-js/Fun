@@ -141,7 +141,7 @@ class QaFuzzTest {
     Qa.metric("economy.spent", spent.toDouble())
 
     // pacing: a typical pilot (2 kills, 2 deaths, wins a third) buys the best part as soon as they can
-    Profile.resetForTests(); Profile.init(ctx)
+    Profile.resetForTests()
     var matches = 0; val reach = IntArray(Profile.RANKS.size) { -1 }
     val rr = Random(9)
     while (matches < 3000 && Profile.rankIndex < Profile.RANKS.size - 1) {

@@ -965,6 +965,7 @@ class GameSystem(
         list.firstOrNull { it.id == GameState.myId }?.let { GameState.myReady = it.ready }
       }
       "start" -> {
+        if (GameState.stage == Stage.MATCH) return // already in this match
         val spawns = HashMap<Int, Int>()
         m.json.optJSONObject("spawns")?.let { o -> o.keys().forEach { k -> spawns[k.toInt()] = o.getInt(k) } }
         val bundles = HashMap<Int, JSONObject?>()
@@ -1168,6 +1169,8 @@ class GameSystem(
     lobby?.destroy()
     lobby = null
     endCombat()
+    desert?.entities?.forEach { it.destroy() } // a second "start" must not stack another map on top of the first
+    desert = null
     bay.clearMech()
     val loaded = DesertMap.load(context, GameState.map)
     spawnList = loaded.spawns

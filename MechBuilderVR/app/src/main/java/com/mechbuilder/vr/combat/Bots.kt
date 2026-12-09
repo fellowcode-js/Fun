@@ -64,7 +64,7 @@ object BotPresets {
   val ALL: List<BotPreset> = listOf(
       BotPreset("Gnat", bp("Gnat", "torso_scout", "legs_strider", "arm_light", "head_cyclops", "wpn_gatling", "wpn_laser", null, null, "back_wings", paint(0xFF8E1F1F, 0xFF22262C, 0xFFFFD23A)), 0.55f),
       BotPreset("Raider", bp("Raider", "torso_raider", "legs_biped", "arm_std", "head_visor", "wpn_autocannon", "wpn_missile", "sh_plate", "sh_plate", "back_thrust", paint(0xFF3F4F2E, 0xFF2A2D30, 0xFFE0A030)), 0.65f),
-      BotPreset("Bruiser", bp("Bruiser", "torso_hauler", "legs_heavy", "arm_heavy", "head_dome", "wpn_piledriver", "wpn_flamer", "sh_disc", "sh_disc", "back_cargo", paint(0xFF5A3A22, 0xFF2B2B2E, 0xFFFF6A1A)), 0.6f),
+      BotPreset("Bruiser", bp("Bruiser", "torso_hauler", "legs_heavy", "arm_heavy", "head_dome", "wpn_piledriver", "wpn_flamer", "sh_cannon", "sh_disc", "back_cargo", paint(0xFF5A3A22, 0xFF2B2B2E, 0xFFFF6A1A)), 0.7f),
       BotPreset("Sniper", bp("Sniper", "torso_frame", "legs_quad", "arm_std", "head_radar", "wpn_railgun", "wpn_plasma", "sh_plate", "sh_plate", "back_artillery", paint(0xFF2E4A66, 0xFF20252B, 0xFF47D9FF)), 0.75f),
       BotPreset("Warlord", bp("Warlord", "torso_fortress", "legs_tracks", "arm_piston", "head_twin", "wpn_gatling", "wpn_grenade", "sh_cannon", "sh_rack", "back_rockets", paint(0xFF4A2A5C, 0xFF1E1F24, 0xFFFF3A6A)), 0.7f),
   )
@@ -113,6 +113,7 @@ class Bot(
   private var smokeTimer = 0f
   private var blindTime = 0f
   private var stuckTime = 0f
+  private var retreatT = 0f
   private val cooldown = HashMap<Slot, Float>()
   private var speedBase = 5f
   /** Seconds until the bot comes back; <0 while alive. */
@@ -285,9 +286,12 @@ class Bot(
           blindTime > 1.2f -> { vf = 0.8f; vs = strafe * 0.6f } // no line of sight: push in and around the cover
           pref <= 6f -> vf = if (dist > pref) 1f else 0f // melee: close in
           dist > pref + 6f -> vf = 1f
-          dist < pref - 6f -> vf = -0.7f
+          // back off when too close, but never kite for ever: after a few seconds stand and strafe instead,
+          // otherwise a faster bot runs a slower one across the whole map and nobody gets hurt
+          dist < pref - 6f && retreatT < 3.5f -> { vf = -0.7f; retreatT += dt }
           else -> vs = strafe * 0.75f
         }
+        if (vf >= 0f) retreatT = max(0f, retreatT - dt * 0.6f)
       }
       // a long way from the fight on the big map: run in Overdrive like players do
       val spd = speedBase * 0.8f * sf * (if (dist > 90f && blindTime > 0.5f) 1.5f else 1f)
