@@ -61,7 +61,7 @@ android {
       it.systemProperty("robolectric.graphicsMode", "NATIVE")
       it.systemProperty("roborazzi.test.record", "true")
       it.maxHeapSize = "6g"
-      it.maxParallelForks = 2
+      it.maxParallelForks = 1
       it.forkEvery = 1
       System.getProperty("qa.histo")?.let { v -> it.systemProperty("qa.histo", v) }
       System.getProperty("qa.max")?.let { v -> it.systemProperty("qa.max", v) }
