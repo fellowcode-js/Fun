@@ -17,7 +17,7 @@ import com.mechbuilder.vr.mech.PartDef
 object Profile {
   class Rank(val name: String, val xp: Int)
 
-  val RANKS = listOf(Rank("Cadet", 0), Rank("Pilot", 300), Rank("Veteran", 900), Rank("Ace", 2000), Rank("Warlord", 4000), Rank("Legend", 8000))
+  val RANKS = listOf(Rank("Cadet", 0), Rank("Pilot", 600), Rank("Veteran", 2000), Rank("Ace", 5000), Rank("Warlord", 10000), Rank("Legend", 18000))
   private val PRICE = intArrayOf(0, 150, 350, 700, 1200)
   private val RANK_NEEDED = intArrayOf(0, 0, 1, 2, 3)
   const val START_CREDITS = 400

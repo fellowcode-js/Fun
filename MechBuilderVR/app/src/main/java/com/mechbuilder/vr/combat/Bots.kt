@@ -62,7 +62,7 @@ object BotPresets {
   private fun paint(p: Long, s: Long, a: Long) = PaintScheme(p.toInt(), s.toInt(), a.toInt())
 
   val ALL: List<BotPreset> = listOf(
-      BotPreset("Gnat", bp("Gnat", "torso_scout", "legs_strider", "arm_light", "head_cyclops", "wpn_gatling", "wpn_laser", null, null, "back_wings", paint(0xFF8E1F1F, 0xFF22262C, 0xFFFFD23A)), 0.55f),
+      BotPreset("Gnat", bp("Gnat", "torso_scout", "legs_strider", "arm_light", "head_cyclops", "wpn_gatling", "wpn_laser", "sh_shield", "sh_plate", "back_wings", paint(0xFF8E1F1F, 0xFF22262C, 0xFFFFD23A)), 0.7f),
       BotPreset("Raider", bp("Raider", "torso_raider", "legs_biped", "arm_std", "head_visor", "wpn_autocannon", "wpn_missile", "sh_plate", "sh_plate", "back_thrust", paint(0xFF3F4F2E, 0xFF2A2D30, 0xFFE0A030)), 0.65f),
       BotPreset("Bruiser", bp("Bruiser", "torso_hauler", "legs_heavy", "arm_heavy", "head_dome", "wpn_piledriver", "wpn_flamer", "sh_cannon", "sh_disc", "back_cargo", paint(0xFF5A3A22, 0xFF2B2B2E, 0xFFFF6A1A)), 0.7f),
       BotPreset("Sniper", bp("Sniper", "torso_frame", "legs_quad", "arm_std", "head_radar", "wpn_railgun", "wpn_plasma", "sh_plate", "sh_plate", "back_artillery", paint(0xFF2E4A66, 0xFF20252B, 0xFF47D9FF)), 0.75f),

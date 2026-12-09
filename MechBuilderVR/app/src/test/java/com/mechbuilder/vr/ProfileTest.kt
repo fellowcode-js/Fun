@@ -26,8 +26,8 @@ class ProfileTest {
 
   @Test fun ranksFollowXp() {
     assertEquals(0, Profile.rankIndexFor(0))
-    assertEquals(1, Profile.rankIndexFor(300))
-    assertEquals(2, Profile.rankIndexFor(1200))
+    assertEquals(1, Profile.rankIndexFor(600))
+    assertEquals(2, Profile.rankIndexFor(2000))
     assertEquals(5, Profile.rankIndexFor(99999))
   }
 

@@ -17,6 +17,7 @@ import java.util.Random
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.max
 import kotlin.math.sin
 
 /**
@@ -54,7 +55,12 @@ class PlayBot(private val h: GameHarness, private val rnd: Random, val style: St
       Style.HUNTER, Style.MENU_TAPPER, Style.MASHER -> if (target != null) {
         val f = target.feet(); dx = f.x - me.x; dz = f.z - me.z
         val d = hypot(dx, dz)
-        speed = if (d > 28f) 8f else if (d < 12f) -4f else 2f * sin(t * 1.3f)
+        // close to ~22 m, then circle-strafe (a real pilot never stands still against a gatling)
+        val fwd = if (d > 26f) 1f else if (d < 16f) -0.8f else 0f
+        val side = if (sin(t * 0.5f) > 0f) 0.8f else -0.8f
+        val ux = dx / max(d, 1e-3f); val uz = dz / max(d, 1e-3f)
+        val mx = ux * fwd - uz * side; val mz = uz * fwd + ux * side
+        dx = mx; dz = mz; speed = 9f
       }
       Style.COWARD -> if (target != null) { val f = target.feet(); dx = me.x - f.x; dz = me.z - f.z; speed = 9f }
       Style.AFK -> {}
