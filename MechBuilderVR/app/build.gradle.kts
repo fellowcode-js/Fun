@@ -60,7 +60,11 @@ android {
       it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
       it.systemProperty("robolectric.graphicsMode", "NATIVE")
       it.systemProperty("roborazzi.test.record", "true")
-      it.maxHeapSize = "3g"
+      it.maxHeapSize = "6g"
+      it.maxParallelForks = 2
+      it.forkEvery = 1
+      System.getProperty("qa.histo")?.let { v -> it.systemProperty("qa.histo", v) }
+      System.getProperty("qa.max")?.let { v -> it.systemProperty("qa.max", v) }
     }
   }
 }
@@ -84,6 +88,7 @@ dependencies {
   // UI screenshots of the Compose panels on the JVM (./gradlew testDebugUnitTest --tests '*PanelShots*')
   testImplementation("org.robolectric:robolectric:4.14.1")
   testImplementation("androidx.test:core:1.6.1")
+  testImplementation("io.mockk:mockk:1.13.13")
   testImplementation("io.github.takahirom.roborazzi:roborazzi:1.43.0")
   testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.43.0")
   testImplementation(platform(libs.androidx.compose.bom))

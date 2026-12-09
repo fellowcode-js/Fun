@@ -187,6 +187,9 @@ class Projectiles {
     CombatWorld.blast(p, r, damage, who.id, who::skip, spec.ammo)
   }
 
+  /** Live bullets, missiles and flares; the QA bot watches it for leaks. */
+  val active get() = shots.size + flares.size
+
   /** True while a homing shot is chasing [id]. */
   fun isTargeted(id: Int) = shots.any { it.homing?.id == id && it.decoy == null && it.turnRate > 0f }
 

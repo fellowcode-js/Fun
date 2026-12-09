@@ -49,13 +49,15 @@ object DesertMap {
     private set
 
   // old file names for the desert are kept; other maps use "<id>_terrain.glb" etc.
-  private fun file(map: String, kind: String) = "map/${map}_$kind"
+  /** Asset path of one of a map's data files. Unknown ids fall back to the first map, so a bad id can never name an arbitrary path. */
+  private fun file(map: String, kind: String) = "map/${def(map).id}_$kind"
 
   class Loaded(val entities: List<Entity>, val spawns: List<SpawnPoint>, val pickups: List<PickupSpot>)
 
   fun load(context: Context, map: String = "desert"): Loaded {
-    current = map
     val d = def(map)
+    val id = d.id // an unknown map id falls back to the first map, files and all
+    current = id
     val ents = ArrayList<Entity>()
     // sky
     ents += Entity.create(
@@ -66,17 +68,17 @@ object DesertMap {
         ),
     )
     // ground
-    ents += Entity.create(listOf(Mesh("apk:///${file(map, "terrain.glb")}".toUri(), hittable = MeshCollision.NoCollision), Transform(Pose(Vector3(0f, 0f, 0f)))))
+    ents += Entity.create(listOf(Mesh("apk:///${file(id, "terrain.glb")}".toUri(), hittable = MeshCollision.NoCollision), Transform(Pose(Vector3(0f, 0f, 0f)))))
 
     // heights, for walking and for shots that hit the ground
-    val hj = JSONObject(read(context, file(map, "height.json")))
+    val hj = JSONObject(read(context, file(id, "height.json")))
     val arr = hj.getJSONArray("h")
     grid = Grid(hj.getDouble("size").toFloat(), hj.getInt("n"), FloatArray(arr.length()) { arr.getDouble(it).toFloat() })
     half = hj.getDouble("size").toFloat() / 2f
     Ground.sampler = { x, z -> groundY(x, z) }
 
     // props
-    val layout = JSONObject(read(context, file(map, "layout.json")))
+    val layout = JSONObject(read(context, file(id, "layout.json")))
     val inst = layout.getJSONArray("instances")
     for (i in 0 until inst.length()) {
       val o = inst.getJSONObject(i)

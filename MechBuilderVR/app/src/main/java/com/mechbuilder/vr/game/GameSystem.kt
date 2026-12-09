@@ -120,7 +120,11 @@ class GameSystem(
     val now = System.nanoTime()
     val dt = if (lastNs == 0L) 0f else ((now - lastNs) / 1e9f).coerceAtMost(0.1f)
     lastNs = now
+    frame(dt, body)
+  }
 
+  /** One simulation step of [dt] seconds. Split from [execute] so tests can run the game on a fixed clock. */
+  internal fun frame(dt: Float, body: com.meta.spatial.toolkit.AvatarBody) {
     if (!started) {
       started = true
       GameState.stage = Stage.MENU
@@ -733,6 +737,7 @@ class GameSystem(
   private fun handle(c: Command) {
     when (c) {
       Command.Solo -> {
+        if (GameState.stage == Stage.MATCH) enterLobby()
         leaveNetwork()
         GameState.stage = Stage.LOBBY
         GameState.menuOpen = false
@@ -788,6 +793,7 @@ class GameSystem(
       }
       is Command.PickMap -> {
         if (GameState.connected && !GameState.isHost) return
+        if (GameState.MAPS.none { it.first == c.id }) return // only maps that ship with the game
         GameState.map = c.id
         if (GameState.connected) broadcastLobby()
       }
@@ -806,6 +812,7 @@ class GameSystem(
   }
 
   private fun hostGame() {
+    if (GameState.stage == Stage.MATCH) enterLobby()
     leaveNetwork()
     net.stopBrowsing(); GameState.browsing = false; GameState.servers = emptyList()
     if (!net.startHost()) { GameState.status = "Could not start hosting. Is Wi-Fi on?"; return }
@@ -827,6 +834,7 @@ class GameSystem(
 
   private fun joinGame(address: String, port: Int) {
     if (GameState.connecting) return
+    if (GameState.stage == Stage.MATCH) enterLobby()
     leaveNetwork()
     GameState.connecting = true
     GameState.status = "Connecting to $address ..."
@@ -849,6 +857,7 @@ class GameSystem(
   }
 
   private fun startRequested() {
+    if (GameState.stage != Stage.LOBBY) return // already in a match, or still on the title menu
     if (GameState.connected && !GameState.isHost) return
     if (!GameState.connected) {
       val teams = planTeams(listOf(0))
@@ -872,7 +881,18 @@ class GameSystem(
 
   // ---- host and client messages -----------------------------------------------------------------
 
+  /** Messages come from other devices: a malformed one is dropped, never allowed to take the game down. */
   private fun hostMessage(m: NetMessage) {
+    try { hostMessageChecked(m) } catch (e: Exception) { android.util.Log.w("MechVR", "bad ${m.type} from ${m.from}: $e") }
+  }
+
+  private fun clientMessage(m: NetMessage) {
+    try { clientMessageChecked(m) } catch (e: Exception) { android.util.Log.w("MechVR", "bad ${m.type} from host: $e") }
+  }
+
+  private fun validMap(id: String) = GameState.MAPS.any { it.first == id }
+
+  private fun hostMessageChecked(m: NetMessage) {
     when (m.type) {
       "hello" -> {
         if (GameState.stage == Stage.MATCH) { net.sendTo(m.from, JSONObject().put("t", "busy")); return }
@@ -906,7 +926,7 @@ class GameSystem(
       }
       "dead" -> {
         if (GameState.stage != Stage.MATCH) return
-        val v = m.json.optInt("v", m.from)
+        val v = m.from // a pilot can only report their own mech going down
         remotes.kill(v)
         registerKill(v, m.json.optInt("by", v))
         net.broadcast(m.json.put("id", m.from), except = m.from)
@@ -926,7 +946,7 @@ class GameSystem(
     }
   }
 
-  private fun clientMessage(m: NetMessage) {
+  private fun clientMessageChecked(m: NetMessage) {
     when (m.type) {
       "welcome" -> GameState.myId = m.json.optInt("id")
       "busy" -> { leaveNetwork(); soloRoster(); GameState.status = "That game is full or already in a match." }
@@ -938,10 +958,10 @@ class GameSystem(
           list += PlayerInfo(o.optInt("id"), o.optString("name"), o.optBoolean("ready"), o.optString("mech"), o.optBoolean("host"), o.optInt("p"), o.optInt("s"), o.optInt("a"))
         }
         GameState.players = list
-        GameState.map = m.json.optString("map", GameState.map)
-        GameState.botCount = m.json.optInt("bots", GameState.botCount)
+        m.json.optString("map", GameState.map).takeIf { validMap(it) }?.let { GameState.map = it }
+        GameState.botCount = m.json.optInt("bots", GameState.botCount).coerceIn(0, GameState.MAX_BOTS)
         runCatching { GameState.mode = Mode.valueOf(m.json.optString("mode", GameState.mode.name)) }
-        GameState.skill = m.json.optInt("skill", GameState.skill)
+        GameState.skill = m.json.optInt("skill", GameState.skill).coerceIn(0, 2)
         list.firstOrNull { it.id == GameState.myId }?.let { GameState.myReady = it.ready }
       }
       "start" -> {
@@ -949,11 +969,11 @@ class GameSystem(
         m.json.optJSONObject("spawns")?.let { o -> o.keys().forEach { k -> spawns[k.toInt()] = o.getInt(k) } }
         val bundles = HashMap<Int, JSONObject?>()
         m.json.optJSONArray("bundles")?.let { a -> for (i in 0 until a.length()) { val o = a.getJSONObject(i); bundles[o.getInt("id")] = o.optJSONObject("b") } }
-        GameState.map = m.json.optString("map", GameState.map)
+        m.json.optString("map", GameState.map).takeIf { validMap(it) }?.let { GameState.map = it }
         runCatching { GameState.mode = Mode.valueOf(m.json.optString("mode", "DEATHMATCH")) }
-        GameState.skill = m.json.optInt("skill", GameState.skill)
-        GameState.killLimit = m.json.optInt("kl", GameState.killLimit)
-        GameState.botCount = m.json.optInt("bots", GameState.botCount)
+        GameState.skill = m.json.optInt("skill", GameState.skill).coerceIn(0, 2)
+        GameState.killLimit = m.json.optInt("kl", GameState.killLimit).coerceIn(1, 100)
+        GameState.botCount = m.json.optInt("bots", GameState.botCount).coerceIn(0, GameState.MAX_BOTS)
         val teams = HashMap<Int, Int>()
         m.json.optJSONObject("teams")?.let { o -> o.keys().forEach { k -> teams[k.toInt()] = o.getInt(k) } }
         startMatch(spawns, bundles, -1, teams)
@@ -1158,7 +1178,7 @@ class GameSystem(
     BayState.matchMode = true
     lighting(indoor = false)
 
-    fun spawn(i: Int) = loaded.spawns[i % loaded.spawns.size]
+    fun spawn(i: Int) = loaded.spawns[Math.floorMod(i, loaded.spawns.size)]
     val mine = spawn(mySpawnIndex)
     // your mech waits on the pad facing the middle of the map; you stand a few metres in front of it
     bay.placeMech(mine.pos, mine.headingDeg)
