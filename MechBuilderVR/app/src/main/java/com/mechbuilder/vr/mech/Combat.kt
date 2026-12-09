@@ -1,7 +1,6 @@
 package com.mechbuilder.vr.mech
 
 import androidx.core.net.toUri
-import com.mechbuilder.vr.add
 import com.mechbuilder.vr.combat.AmmoType
 import com.mechbuilder.vr.combat.CombatWorld
 import com.mechbuilder.vr.combat.Hit
@@ -16,7 +15,6 @@ import com.mechbuilder.vr.fx.Vfx
 import com.mechbuilder.vr.lookAlong
 import com.mechbuilder.vr.mulf
 import com.mechbuilder.vr.norm
-import com.mechbuilder.vr.sub
 import com.meta.spatial.core.Color4
 import com.meta.spatial.core.Entity
 import com.meta.spatial.core.Pose
@@ -231,7 +229,7 @@ class Projectiles {
       val wall = Obstacles.segmentHit(prev, s.pos)
       val d2 = { v: Vector3 -> val q = v.sub(prev); q.x * q.x + q.y * q.y + q.z * q.z }
       val wallFirst = wall != null && (hit == null || d2(wall) < d2(hit.point))
-      if (wallFirst && wall != null) s.pos = wall
+      if (wall != null && wallFirst) s.pos = wall
       val ground = Ground.y(s.pos.x, s.pos.z)
       val hitGround = s.pos.y < ground || wallFirst
       val expired = s.life <= 0f

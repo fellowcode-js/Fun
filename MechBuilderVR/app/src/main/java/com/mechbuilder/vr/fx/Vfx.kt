@@ -1,7 +1,6 @@
 package com.mechbuilder.vr.fx
 
 import androidx.core.net.toUri
-import com.mechbuilder.vr.add
 import com.mechbuilder.vr.lookAlong
 import com.mechbuilder.vr.mulf
 import com.mechbuilder.vr.norm

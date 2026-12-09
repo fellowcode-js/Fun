@@ -3,15 +3,12 @@ package com.mechbuilder.vr.mech
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.mechbuilder.vr.add
 import com.mechbuilder.vr.combat.MechBody
 import com.mechbuilder.vr.combat.Magazine
 import com.mechbuilder.vr.combat.WeaponStats
 import com.mechbuilder.vr.combat.Zone
 import com.mechbuilder.vr.fx.Sfx
 import com.mechbuilder.vr.norm
-import com.mechbuilder.vr.sub
-import com.mechbuilder.vr.dot
 import com.mechbuilder.vr.script.MechScript
 import com.mechbuilder.vr.script.ScriptHost
 import com.mechbuilder.vr.script.ScriptNames

@@ -6,18 +6,14 @@ import kotlin.math.atan2
 import kotlin.math.hypot
 import kotlin.math.sqrt
 
-// Small vector helpers. They use plain names (add/sub/mulf/...) so they never clash with operators the SDK may or may not have.
+// Small vector helpers the SDK's Vector3 lacks (add, sub and dot are members of Vector3 already).
 
-fun Vector3.add(o: Vector3) = Vector3(x + o.x, y + o.y, z + o.z)
-fun Vector3.sub(o: Vector3) = Vector3(x - o.x, y - o.y, z - o.z)
 fun Vector3.mulf(k: Float) = Vector3(x * k, y * k, z * k)
-fun Vector3.dot(o: Vector3) = x * o.x + y * o.y + z * o.z
 fun Vector3.len() = sqrt(x * x + y * y + z * z)
 fun Vector3.norm(): Vector3 { val l = len(); return if (l < 1e-6f) Vector3(0f, 0f, 0f) else Vector3(x / l, y / l, z / l) }
 fun Vector3.lerpTo(o: Vector3, t: Float) = Vector3(x + (o.x - x) * t, y + (o.y - y) * t, z + (o.z - z) * t)
 fun Vector3.dist(o: Vector3) = sub(o).len()
 
-val ZERO3 get() = Vector3(0f, 0f, 0f)
 val IDENTITY get() = Quaternion(0f, 0f, 0f)
 
 /**

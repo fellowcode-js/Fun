@@ -29,6 +29,20 @@ class NetMessage(val from: Int, val json: JSONObject) {
   val type: String get() = json.optString("t")
 }
 
+/** One message per line. A line longer than this is not a game message: the peer is dropped instead of buffered. */
+private const val MAX_LINE = 1_000_000
+
+private fun BufferedReader.readLineBounded(max: Int): String? {
+  val sb = StringBuilder()
+  while (true) {
+    val c = read()
+    if (c < 0) return if (sb.isEmpty()) null else sb.toString()
+    if (c == '\n'.code) return sb.toString()
+    if (sb.length >= max) throw java.io.IOException("line too long")
+    sb.append(c.toChar())
+  }
+}
+
 /**
  * Local-network multiplayer: one player hosts, the others join over Wi-Fi.
  *
@@ -50,7 +64,7 @@ class Net(private val context: Context) {
         try {
           val r = BufferedReader(InputStreamReader(socket.getInputStream(), Charsets.UTF_8))
           while (alive) {
-            val line = r.readLine() ?: break
+            val line = r.readLineBounded(MAX_LINE) ?: break
             val json = try { JSONObject(line) } catch (e: Exception) { continue } // ignore garbage lines
             inbox.add(NetMessage(id, json))
           }

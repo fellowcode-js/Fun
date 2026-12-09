@@ -7,6 +7,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ProfileTest {
+  @org.junit.Before fun fresh() = Profile.resetForTests()
+
   @Test fun starterKitIsFreeAndOthersCost() {
     assertTrue(Profile.isOwned("torso_frame"))
     assertTrue(Profile.isOwned("wpn_autocannon"))

@@ -9,6 +9,9 @@ import java.util.concurrent.ConcurrentLinkedQueue
 enum class Stage { MENU, LOBBY, MATCH }
 
 /** What a match is about. */
+/** Pages of the main menu's middle column. */
+enum class MenuPage { LOBBY, SETTINGS, CAREER }
+
 enum class Mode(val label: String, val blurb: String, val pvp: Boolean = true) {
   DEATHMATCH("Deathmatch", "Every pilot for themselves. First to the kill limit, or most kills when time runs out."),
   TEAM("Team Battle", "Red against Blue, bots fill the teams. First team to 25 kills wins."),
@@ -63,8 +66,8 @@ sealed class Command {
 object GameState {
   var stage by mutableStateOf(Stage.MENU)
   var menuOpen by mutableStateOf(true)
-  /** The main menu shows the settings instead of the lobby list. */
-  var settingsOpen by mutableStateOf(false)
+  /** Which page the main menu's middle column shows. */
+  var menuPage by mutableStateOf(MenuPage.LOBBY)
   var name by mutableStateOf("Pilot${(100..999).random()}")
   var status by mutableStateOf("")
   var servers by mutableStateOf(listOf<ServerInfo>())

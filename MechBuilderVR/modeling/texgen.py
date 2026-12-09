@@ -215,7 +215,7 @@ def png_bytes(img):
     b = io.BytesIO(); img.save(b, "PNG", optimize=True); return b.getvalue()
 
 
-def jpg_bytes(img, q=88):
+def jpg_bytes(img, q=80):
     b = io.BytesIO(); img.save(b, "JPEG", quality=q, subsampling=0, optimize=True); return b.getvalue()
 
 

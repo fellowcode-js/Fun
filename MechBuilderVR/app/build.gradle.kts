@@ -15,9 +15,15 @@ android {
     targetSdk = 34
     versionCode = 1
     versionName = "0.1"
+    ndk { abiFilters += "arm64-v8a" } // Quest is arm64 only
   }
 
-  packaging { resources.excludes.add("META-INF/LICENSE") }
+  packaging {
+    // Compress native libraries and dex inside the APK (a smaller download; Android extracts the libraries on install).
+    jniLibs.useLegacyPackaging = true
+    dex.useLegacyPackaging = true
+    resources.excludes += listOf("META-INF/LICENSE*", "META-INF/NOTICE*", "META-INF/DEPENDENCIES", "META-INF/AL2.0", "META-INF/LGPL2.1", "DebugProbesKt.bin", "kotlin-tooling-metadata.json")
+  }
 
   lint {
     abortOnError = false
@@ -25,6 +31,15 @@ android {
   }
 
   buildTypes {
+    // "slim": the smallest installable build. Code is shrunk with R8 (no obfuscation, no optimisation) and signed with the debug key.
+    create("slim") {
+      initWith(getByName("release"))
+      isMinifyEnabled = true
+      isShrinkResources = true
+      proguardFiles(getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro")
+      signingConfig = signingConfigs.getByName("debug")
+      matchingFallbacks += "release"
+    }
     release {
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

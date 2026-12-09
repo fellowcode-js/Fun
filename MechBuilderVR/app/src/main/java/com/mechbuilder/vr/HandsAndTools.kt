@@ -86,8 +86,8 @@ class HandSystem : SystemBase() {
   private fun level(v: Float, n: Int) = Math.round(v * (n - 1)).coerceIn(0, n - 1)
 
   companion object {
-    const val INDEX_LEVELS = 4
-    const val GRIP_LEVELS = 4
+    const val INDEX_LEVELS = 3
+    const val GRIP_LEVELS = 3
   }
 }
 

@@ -31,6 +31,14 @@ Kotlin, Meta Spatial SDK, standalone Quest APK.
 - `mech/CustomParts.kt` + `Workshop.kt` + `WorkshopPanel.kt` the part builder: shapes (box, cylinder, sphere, cone, wedge, pyramid, ring, capsule, hex, dome, pipe), move/tilt/resize with symmetry, 8 colours, saved as JSON in app storage, stats derived from size
 - `mech/MechBaySystem.kt` Y button, mech on the pad, cockpit entry/exit
 
+## v6 changes (size, cleanup, contracts, medals, weather)
+- **Size**: assets shrank from 133 MB to 61.5 MB (normal build) and 49.6 MB (`slim` build). `modeling/optimize_glb.py` indexes/dedups GLB vertices and re-encodes textures as JPEG (and resizes them above 1024 px), checking that triangle geometry is unchanged. `modeling/rebuild_assets.sh` regenerates and optimises every asset in one go. One-shot sounds are OGG (`modeling/compress_sfx.py`), loops stay WAV. Native libs and dex are stored compressed, ABI is arm64-v8a only.
+- **`slim` build** (`./gradlew assembleSlim`): R8 drops unused library code. It renames nothing and optimises nothing, because the Spatial SDK looks classes up by name. It is debug-signed so it installs directly. It has not been run on a headset; if anything misbehaves, install the normal build.
+- **Cleanup**: dead code and warnings removed, network line reader now bounded, bots aim at the right point on mechs, seat-transition state is reset on death/respawn/clear. Old unrunnable generator scripts moved to `modeling/legacy/`.
+- **Daily contracts and medals** (`career/Contracts.kt`, `ui/CareerView.kt`): three contracts a day seeded by date, 13 medals, paid on top of match rewards. Main menu has a CAREER page.
+- **Frost weather** (`fx/Weather.kt`): snowfall on Frost Rift, switchable in Settings.
+- Tests: 50 now, including `ContractsTest`, `CatalogTest`, `HandGeometryTest`. Panel screenshots are in `screenshots/v6/`.
+
 ## v5 changes (mechs, map, career, settings)
 - **All 65 mech parts rebuilt** by `modeling/build_mechs_v2.py` (needs numpy, scipy, scikit-image, Pillow): `mkit.py` (helpers), `mech_torso.py`, `mech_legs.py`, `mech_gear.py` (arms, heads, weapons, shoulders, backpacks, accessories). Same ids, names and stats; the script patches socket heights, hands, muzzles and flames in `parts.json` (it writes the game's old z-flipped convention). Stance is taller and heads and weapons are larger. Textures are embedded JPEGs from `texgen.py`.
 - **Cockpit controls** rebuilt by `modeling/build_controls_v2.py` (same footprints and pivots). The hand tools keep their older models (`--tools` rebuilds them).

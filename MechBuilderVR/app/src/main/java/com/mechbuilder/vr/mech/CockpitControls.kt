@@ -8,11 +8,8 @@ import com.mechbuilder.vr.palm
 import com.mechbuilder.vr.TILT_FWD_SIGN
 import com.mechbuilder.vr.TILT_RIGHT_SIGN
 import com.mechbuilder.vr.VrConfig
-import com.mechbuilder.vr.add
-import com.mechbuilder.vr.dot
 import com.mechbuilder.vr.len
 import com.mechbuilder.vr.mulf
-import com.mechbuilder.vr.sub
 import com.mechbuilder.vr.wrapDeg
 import com.meta.spatial.core.Entity
 import com.meta.spatial.core.Pose

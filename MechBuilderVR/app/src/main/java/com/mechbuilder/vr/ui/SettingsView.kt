@@ -44,6 +44,10 @@ fun SettingsView() {
     Setting("Controller rumble", "buttons, levers and weapon recoil") {
       Settings.HAPTIC_LABELS.forEachIndexed { i, l -> HoloChip(l, Ui.Cyan, on = Settings.haptics == i, size = 24.sp) { Settings.chooseHaptics(i) } }
     }
+    Setting("Weather", "falling snow on Frost Rift") {
+      HoloChip("On", Ui.Cyan, on = Settings.weather, size = 24.sp) { Settings.chooseWeather(true) }
+      HoloChip("Off", Ui.Cyan, on = !Settings.weather, size = 24.sp) { Settings.chooseWeather(false) }
+    }
     Setting("Volume", "master") {
       listOf(0f, 0.25f, 0.5f, 0.75f, 1f).forEach { v ->
         val on = kotlin.math.abs(Settings.volume - v) < 0.13f

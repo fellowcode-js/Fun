@@ -17,7 +17,6 @@ import com.meta.spatial.toolkit.Transform
 import com.meta.spatial.toolkit.TransformParent
 import com.meta.spatial.toolkit.Visible
 
-private operator fun Vector3.plus(o: Vector3) = Vector3(x + o.x, y + o.y, z + o.z)
 private fun Vector3.mul(s: PartScale) = Vector3(x * s.x, y * s.y, z * s.z)
 
 /** Where one shape sits relative to its parent entity. */

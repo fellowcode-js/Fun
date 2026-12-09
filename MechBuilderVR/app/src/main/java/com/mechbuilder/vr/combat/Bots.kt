@@ -1,7 +1,5 @@
 package com.mechbuilder.vr.combat
 
-import com.mechbuilder.vr.add
-import com.mechbuilder.vr.dot
 import com.mechbuilder.vr.dist
 import com.mechbuilder.vr.fx.Sfx
 import com.mechbuilder.vr.fx.Vfx
@@ -16,7 +14,6 @@ import com.mechbuilder.vr.mech.Slot
 import com.mechbuilder.vr.mech.StatCalc
 import com.mechbuilder.vr.mulf
 import com.mechbuilder.vr.norm
-import com.mechbuilder.vr.sub
 import com.mechbuilder.vr.yawFacing
 import com.meta.spatial.core.Pose
 import com.meta.spatial.core.Vector3

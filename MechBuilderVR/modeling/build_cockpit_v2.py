@@ -222,5 +222,6 @@ def build():
 
 if __name__ == "__main__":
     k = build()
+    k.sub_edge = 0.5; k.sub_depth = 1
     tris = k.build(OUT, "cockpit_interior")
     print("cockpit_interior tris", tris)

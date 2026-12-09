@@ -61,6 +61,14 @@ class SeatTransition(private val rig: PlayerRig) {
     t = 0f
   }
 
+  /** Abandons a fade in progress (the mech was destroyed or removed): nothing is moved and the screen clears. */
+  fun cancel() {
+    if (phase == Phase.IDLE) return
+    phase = Phase.IDLE
+    action = null
+    shell?.setComponent(Visible(false))
+  }
+
   fun update(dt: Float, scene: Scene, objects: SceneObjectSystem, mechYawDeg: Float, apply: () -> Unit) {
     if (phase == Phase.IDLE) return
     val head = scene.getViewerPose()

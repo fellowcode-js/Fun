@@ -12,7 +12,7 @@ import texgen
 from sdfkit import write_glb
 
 SIZE = 600.0
-N = 201                      # samples per side
+N = 163                      # samples per side (N - 1 must divide by CHUNKS)
 D = SIZE / (N - 1)
 HALF = SIZE / 2
 CHUNKS = 3

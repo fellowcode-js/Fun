@@ -32,7 +32,7 @@ def main():
         pid = f"torso_{style}"
         if not want(pid): continue
         k, meta = mech_torso.torso(style)
-        k.sub_edge = 0.45; k.sub_depth = 2
+        k.sub_edge = 0.9; k.sub_depth = 1
         tris[pid] = k.build_part(os.path.join(PARTS, pid + ".glb"), pid, ao=ao, voxel=0.045, ao_scale=2.0)
         hy = mech_torso.HEAD_Y[style]
         p = by_id[pid]
@@ -48,7 +48,7 @@ def main():
     for pid, fn in mech_legs.LEGS.items():
         if not want(pid): continue
         k = mech_legs.M(); fn(k)
-        k.sub_edge = 0.45; k.sub_depth = 2
+        k.sub_edge = 0.9; k.sub_depth = 1
         tris[pid] = k.build_part(os.path.join(PARTS, pid + ".glb"), pid, ao=ao, voxel=0.05, ao_scale=2.0)
         h = mech_legs.HIP_H[pid.split("_", 1)[1]]
         for sk in by_id[pid]["sockets"]:
@@ -59,7 +59,7 @@ def main():
     for pid in ids:
         if not want(pid): continue
         k, meta = mech_gear.make(pid)
-        k.sub_edge = 0.3; k.sub_depth = 2
+        k.sub_edge = 0.45; k.sub_depth = 1
         n = k.build_part(os.path.join(PARTS, pid + ".glb"), pid, ao=ao, voxel=0.03, ao_scale=1.0)
         tris[pid] = n
         p = by_id[pid]

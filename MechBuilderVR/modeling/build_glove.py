@@ -16,8 +16,8 @@ from hskit import box_uv  # noqa: E402
 from sdfkit import capsule, rbox, cyl, smin, rot_y, polygonize, split_by_material, write_glb  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "app", "src", "main", "assets", "models")
-INDEX_LEVELS = [0.0, 0.33, 0.66, 1.0]
-GRIP_LEVELS = [0.3, 0.53, 0.77, 1.0]
+INDEX_LEVELS = [0.0, 0.5, 1.0]
+GRIP_LEVELS = [0.3, 0.65, 1.0]
 
 MATS = [
     dict(name="glove", color=(0.11, 0.115, 0.13, 1), metal=0.0, rough=0.8, tex="fabric", tex_size=128, tile=0.03),
@@ -113,7 +113,7 @@ def hand_field(index_curl, grip_curl):
 def build(side, ii, gi):
     f = hand_field(INDEX_LEVELS[ii], GRIP_LEVELS[gi])
     v, n, faces, mat_f = polygonize(f, (-0.06, -0.09, -0.175), (0.08, 0.095, 0.15), 0.0024)
-    prims = [(pv, pn, pf, m) for m, (pv, pn, pf) in split_by_material(v, n, faces, mat_f, f, keep=0.2).items()]
+    prims = [(pv, pn, pf, m) for m, (pv, pn, pf) in split_by_material(v, n, faces, mat_f, f, keep=0.14).items()]
     if side == "l":  # mirror the right glove
         prims = [(pv * [-1, 1, 1], pn * [-1, 1, 1], pf[:, ::-1], m) for pv, pn, pf, m in prims]
     out = []

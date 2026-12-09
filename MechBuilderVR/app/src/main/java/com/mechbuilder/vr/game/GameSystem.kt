@@ -7,7 +7,6 @@ import com.mechbuilder.vr.PlayerRig
 import com.mechbuilder.vr.Pointer
 import com.mechbuilder.vr.R
 import com.mechbuilder.vr.VrConfig
-import com.mechbuilder.vr.add
 import com.mechbuilder.vr.combat.BOT_TEAM
 import com.mechbuilder.vr.combat.AmmoType
 import com.mechbuilder.vr.combat.ShotSpec
@@ -639,7 +638,7 @@ class GameSystem(
       else -> up == "${GameState.name.uppercase()} WINS"
     } || up == "${GameState.name.uppercase()} WINS"
     val waves = if (GameState.mode == Mode.SURVIVAL) (GameState.wave - 1).coerceAtLeast(0) else 0
-    return com.mechbuilder.vr.career.Profile.award(mine?.kills ?: 0, mine?.deaths ?: 0, won, waves).lines()
+    return com.mechbuilder.vr.career.Profile.award(mine?.kills ?: 0, mine?.deaths ?: 0, won, waves, GameState.mode.name, GameState.map).lines()
   }
 
   private fun showResult(title: String, lines: List<String>) {

@@ -235,14 +235,19 @@ fun MainMenuPanel() {
       Big(if (GameState.connected) "LOBBY" else "PLAY SOLO") { GameState.send(if (GameState.connected) Command.CloseMenu else Command.Solo) }
       Big("HOST A GAME", Cyan, enabled = !GameState.connected && !GameState.connecting) { GameState.send(Command.Host) }
       Big("MECH BAY", Ui.Yellow) { GameState.send(Command.OpenBay) }
-      Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        HoloButton(if (GameState.settingsOpen) "BACK" else "SETTINGS", Ui.Neutral, modifier = Modifier.weight(1f), height = 80.dp, size = 26.sp) { GameState.settingsOpen = !GameState.settingsOpen }
-        HoloButton("CLOSE", Ui.Neutral, modifier = Modifier.weight(1f), height = 80.dp, size = 26.sp) { GameState.settingsOpen = false; GameState.send(Command.CloseMenu) }
+      Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        val page = GameState.menuPage
+        fun toggle(p: MenuPage) { GameState.menuPage = if (page == p) MenuPage.LOBBY else p }
+        HoloButton("SETTINGS", if (page == MenuPage.SETTINGS) Ui.Cyan else Ui.Neutral, modifier = Modifier.weight(1f), height = 80.dp, size = 22.sp) { toggle(MenuPage.SETTINGS) }
+        HoloButton("CAREER", if (page == MenuPage.CAREER) Ui.Yellow else Ui.Neutral, modifier = Modifier.weight(1f), height = 80.dp, size = 22.sp) { toggle(MenuPage.CAREER) }
+        HoloButton("CLOSE", Ui.Neutral, modifier = Modifier.weight(1f), height = 80.dp, size = 22.sp) { GameState.menuPage = MenuPage.LOBBY; GameState.send(Command.CloseMenu) }
       }
     }
     Column(Modifier.weight(1f).fillMaxHeight().inset(24.dp).padding(28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-      if (GameState.settingsOpen) {
+      if (GameState.menuPage == MenuPage.SETTINGS) {
         com.mechbuilder.vr.ui.SettingsView()
+      } else if (GameState.menuPage == MenuPage.CAREER) {
+        com.mechbuilder.vr.ui.CareerView()
       } else if (GameState.stage == Stage.MATCH) {
         Heading("SCOREBOARD", Cyan, 36.sp)
         Scoreboard(30.sp, 62.dp)

@@ -43,9 +43,16 @@ class PanelShots {
   @Test fun mechBay() = shot("mech_bay", 1.9f, 1.1f) { MechBayPanel() }
 
   @Test fun settings() {
-    com.mechbuilder.vr.game.GameState.settingsOpen = true
+    com.mechbuilder.vr.game.GameState.menuPage = com.mechbuilder.vr.game.MenuPage.SETTINGS
     shot("settings", LobbyLayout.MENU_W, LobbyLayout.MENU_H) { MainMenuPanel() }
-    com.mechbuilder.vr.game.GameState.settingsOpen = false
+    com.mechbuilder.vr.game.GameState.menuPage = com.mechbuilder.vr.game.MenuPage.LOBBY
+  }
+
+  @Test fun career() {
+    com.mechbuilder.vr.career.Contracts.roll(20_800L)
+    com.mechbuilder.vr.game.GameState.menuPage = com.mechbuilder.vr.game.MenuPage.CAREER
+    shot("career", LobbyLayout.MENU_W, LobbyLayout.MENU_H) { MainMenuPanel() }
+    com.mechbuilder.vr.game.GameState.menuPage = com.mechbuilder.vr.game.MenuPage.LOBBY
   }
 
   @Test fun bayParts() {

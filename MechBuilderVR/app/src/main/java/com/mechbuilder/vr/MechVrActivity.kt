@@ -148,6 +148,7 @@ class MechVrActivity : AppSystemActivity() {
     // hands and tools last, after everything that moves the play space this frame (see RigMotion)
     systemManager.registerSystem(hands)
     systemManager.registerSystem(ToolSystem())
+    systemManager.registerSystem(com.mechbuilder.vr.fx.WeatherSystem())
     systemManager.registerSystem(ComfortSystem())
   }
 

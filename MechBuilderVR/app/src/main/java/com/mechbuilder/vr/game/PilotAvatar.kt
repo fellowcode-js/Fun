@@ -3,13 +3,10 @@ package com.mechbuilder.vr.game
 import android.graphics.Color
 import androidx.core.net.toUri
 import com.mechbuilder.vr.aimDown
-import com.mechbuilder.vr.add
-import com.mechbuilder.vr.dot
 import com.mechbuilder.vr.len
 import com.mechbuilder.vr.lerpTo
 import com.mechbuilder.vr.mulf
 import com.mechbuilder.vr.handLocal
-import com.mechbuilder.vr.sub
 import com.mechbuilder.vr.yawFacing
 import com.mechbuilder.vr.mech.PaintScheme
 import com.meta.spatial.core.Entity

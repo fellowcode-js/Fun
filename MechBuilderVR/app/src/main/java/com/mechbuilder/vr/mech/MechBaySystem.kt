@@ -9,8 +9,6 @@ import com.mechbuilder.vr.Settings
 import com.mechbuilder.vr.Comfort
 import com.mechbuilder.vr.RigMotion
 import com.mechbuilder.vr.Sticks
-import com.mechbuilder.vr.add
-import com.mechbuilder.vr.sub
 import com.mechbuilder.vr.combat.CombatWorld
 import com.mechbuilder.vr.combat.MechBody
 import com.mechbuilder.vr.combat.Obstacles
@@ -394,6 +392,7 @@ class MechBaySystem(
     val c = b.zoneCentre(Zone.TORSO)
     Vfx.explosion(c, 3f)
     Sfx.play("mech_death", c, 1f, reach = 160f)
+    seatFx.cancel()
     if (inCockpit) leaveNow()
     wrecked = true
     assembler.destroy()
@@ -406,6 +405,7 @@ class MechBaySystem(
   /** Brings the pilot back in a fresh mech on a spawn pad and straight into the seat. */
   fun respawn(pos: Vector3, headingDeg: Float) {
     val b = body ?: return
+    seatFx.cancel()
     b.reset(BayState.blueprint)
     b.authoritative = true
     wrecked = false
@@ -700,6 +700,7 @@ class MechBaySystem(
 
   /** Removes the mech and everything attached to it (leaving a match). */
   fun clearMech() {
+    seatFx.cancel()
     if (inCockpit) leaveNow()
     disarmBody()
     cockpit.destroy()

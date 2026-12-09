@@ -30,6 +30,10 @@ object Settings {
   var haptics by mutableIntStateOf(2)
     private set
 
+  /** Falling snow on Frost Rift. */
+  var weather by mutableStateOf(true)
+    private set
+
   val SNAP_CHOICES = listOf(15, 30, 45)
   val VIGNETTE_LABELS = listOf("Off", "Light", "Strong")
   val HAPTIC_LABELS = listOf("Off", "Light", "Full")
@@ -42,6 +46,7 @@ object Settings {
     vignette = p.getInt("vignette", 1).coerceIn(0, 2)
     volume = p.getFloat("volume", 0.9f).coerceIn(0f, 1f)
     haptics = p.getInt("haptics", 2).coerceIn(0, 2)
+    weather = p.getBoolean("weather", true)
     applyVolume()
   }
 
@@ -51,5 +56,6 @@ object Settings {
   fun chooseMechSmoothTurn(v: Boolean) { mechSmoothTurn = v; prefs?.edit()?.putBoolean("smooth", v)?.apply() }
   fun chooseVignette(v: Int) { vignette = v.coerceIn(0, 2); prefs?.edit()?.putInt("vignette", vignette)?.apply() }
   fun chooseVolume(v: Float) { volume = v.coerceIn(0f, 1f); applyVolume(); prefs?.edit()?.putFloat("volume", volume)?.apply() }
+  fun chooseWeather(v: Boolean) { weather = v; prefs?.edit()?.putBoolean("weather", v)?.apply() }
   fun chooseHaptics(v: Int) { haptics = v.coerceIn(0, 2); prefs?.edit()?.putInt("haptics", haptics)?.apply() }
 }

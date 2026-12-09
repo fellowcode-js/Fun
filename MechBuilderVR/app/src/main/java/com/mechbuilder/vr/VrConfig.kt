@@ -10,7 +10,6 @@ object VrConfig {
   const val STICK_DEADZONE = 0.2f // analog stick only
 
   // ---- turning -------------------------------------------------------------------------------
-  const val SNAP_TURN_DEGREES = 30f
   /** Flip to -1f if pushing the right stick right turns you left. */
   const val TURN_SIGN = 1f
 
@@ -65,8 +64,6 @@ object VrConfig {
   /** A mech's top speed stat divided by this is its speed in metres per second (a stat of 60 runs at 10 m/s). */
   const val MECH_SPEED_DIVISOR = 6f
   const val MECH_SPAWN_DISTANCE = 9f
-  /** Comfort: false makes the right stick turn the mech in 30-degree snaps instead of a smooth turn. */
-  const val MECH_SMOOTH_TURN = true // metres in front of the player when the bay first opens
 
   // ---- cockpit controls ----------------------------------------------------------------------
   const val CONTROL_REACH = 0.11f // metres from a control's centre your hand can be and still use it

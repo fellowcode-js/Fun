@@ -23,7 +23,7 @@ PM = MATS + [
 
 def K():
     import functools
-    k = M(PM); k.sub_edge = 1.2; k.sub_depth = 2; k.thin = 0.02
+    k = M(PM); k.sub_edge = 2.0; k.sub_depth = 1; k.thin = 0.02
     k.tube = functools.partial(k.tube, seg=6)      # lattice and poles: 6 sides is plenty at this distance
     return k
 

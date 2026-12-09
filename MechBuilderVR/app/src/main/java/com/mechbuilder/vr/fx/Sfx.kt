@@ -42,7 +42,7 @@ object Sfx {
     p.setOnLoadCompleteListener { _, sampleId, status -> if (status == 0) synchronized(loaded) { loaded += sampleId } }
     for (n in NAMES) {
       try {
-        context.assets.openFd("sfx/$n.wav").use { fd -> ids[n] = p.load(fd, 1) }
+        context.assets.openFd("sfx/$n.${if (n.startsWith("loop_")) "wav" else "ogg"}").use { fd -> ids[n] = p.load(fd, 1) }
       } catch (e: Exception) {
         // a missing file just means that sound is silent
       }

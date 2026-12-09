@@ -96,4 +96,5 @@ def build():
 
 
 if __name__ == "__main__":
-    print("lobby_terminal tris", build().build(OUT, "lobby_terminal"))
+    k = build(); k.sub_edge = 0.5; k.sub_depth = 1
+    print("lobby_terminal tris", k.build(OUT, "lobby_terminal"))

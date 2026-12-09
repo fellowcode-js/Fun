@@ -59,6 +59,23 @@ object Profile {
     xp = p.getInt("xp", 0)
     matches = p.getInt("matches", 0); wins = p.getInt("wins", 0); kills = p.getInt("kills", 0); deaths = p.getInt("deaths", 0)
     owned = p.getStringSet("owned", emptySet())?.toSet() ?: emptySet()
+    Contracts.init(p, today())
+    Medals.init(p)
+  }
+
+  /** Days since 1970-01-01 on the headset's clock; the contracts change when this does. */
+  fun today(): Long = java.time.LocalDate.now().toEpochDay()
+
+  private fun stats() = Stats(matches, wins, kills, rankIndex, owned.size)
+
+  /** Pays out medals earned by the current totals (and the match that just ended, if any). Returns report lines. */
+  private fun payMedals(result: MatchResult?): List<String> =
+      Medals.check(stats(), result).map { credits += it.credits; "MEDAL   ${it.name}   +${it.credits} credits" }
+
+  /** Back to a brand-new pilot (unit tests share this global state). */
+  internal fun resetForTests() {
+    credits = START_CREDITS; xp = 0; matches = 0; wins = 0; kills = 0; deaths = 0; owned = emptySet()
+    Contracts.resetForTests(); Medals.resetForTests()
   }
 
   private fun save() {
@@ -98,8 +115,9 @@ object Profile {
       else -> {
         credits -= price(id)
         owned = owned + id
+        val medals = payMedals(null)
         save()
-        "Bought $name for ${price(id)} credits."
+        "Bought $name for ${price(id)} credits." + medals.joinToString("") { " ${it.substringBefore("   +")}!" }
       }
     }
   }
@@ -110,9 +128,10 @@ object Profile {
   fun deployable(bp: MechBlueprint) = lockedIn(bp).isEmpty()
 
   // ---- match rewards --------------------------------------------------------------------------------
-  class Payout(val credits: Int, val xp: Int, val rankedUpTo: String?) {
+  class Payout(val credits: Int, val xp: Int, val rankedUpTo: String?, val extra: List<String> = emptyList()) {
     fun lines(): List<String> = buildList {
       add("REWARD   +$credits credits    +$xp XP")
+      addAll(extra)
       if (rankedUpTo != null) add("RANK UP!   You are now a $rankedUpTo")
     }
   }
@@ -121,13 +140,22 @@ object Profile {
   fun reward(kills: Int, won: Boolean, wavesCleared: Int): Pair<Int, Int> =
       (50 + kills * 30 + (if (won) 200 else 0) + wavesCleared * 40) to (30 + kills * 20 + (if (won) 120 else 0) + wavesCleared * 25)
 
-  fun award(killCount: Int, deathCount: Int, won: Boolean, wavesCleared: Int = 0): Payout {
+  fun award(killCount: Int, deathCount: Int, won: Boolean, wavesCleared: Int = 0, mode: String = "", map: String = "", day: Long = today()): Payout {
     val (c, x) = reward(killCount, won, wavesCleared)
     val before = rankIndex
     credits += c; xp += x
     matches++; if (won) wins++
     kills += killCount; deaths += deathCount
+    val result = MatchResult(killCount, deathCount, won, wavesCleared, mode, map)
+    val extra = ArrayList<String>()
+    var bonusC = c; var bonusX = x
+    for (done in Contracts.record(result, day)) {
+      credits += done.credits; xp += done.xp
+      bonusC += done.credits; bonusX += done.xp
+      extra += "CONTRACT   ${done.title}   +${done.credits} credits  +${done.xp} XP"
+    }
+    extra += payMedals(result)
     save()
-    return Payout(c, x, if (rankIndex > before) rankName else null)
+    return Payout(bonusC, bonusX, if (rankIndex > before) rankName else null, extra)
   }
 }
