@@ -60,7 +60,7 @@ class PlayBot(private val h: GameHarness, private val rnd: Random, val style: St
         val side = if (sin(t * 0.5f) > 0f) 0.8f else -0.8f
         val ux = dx / max(d, 1e-3f); val uz = dz / max(d, 1e-3f)
         val mx = ux * fwd - uz * side; val mz = uz * fwd + ux * side
-        dx = mx; dz = mz; speed = 9f
+        dx = mx; dz = mz; speed = 16f
       }
       Style.COWARD -> if (target != null) { val f = target.feet(); dx = me.x - f.x; dz = me.z - f.z; speed = 9f }
       Style.AFK -> {}

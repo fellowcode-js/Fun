@@ -60,7 +60,7 @@ android {
       it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
       it.systemProperty("robolectric.graphicsMode", "NATIVE")
       it.systemProperty("roborazzi.test.record", "true")
-      it.maxHeapSize = "4g"
+      it.maxHeapSize = "6g"
       it.maxParallelForks = 2
       it.forkEvery = 1
       System.getProperty("qa.histo")?.let { v -> it.systemProperty("qa.histo", v) }
