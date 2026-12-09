@@ -55,6 +55,7 @@ class RemotePlayers(private val sceneObjects: () -> SceneObjectSystem) {
   }
 
   private val remotes = HashMap<Int, Remote>()
+  private companion object { const val MAX_REMOTES = 24 }
 
   private fun spawnPose(spawn: SpawnPoint): Pose {
     val rad = Math.toRadians(spawn.headingDeg.toDouble())
@@ -63,6 +64,7 @@ class RemotePlayers(private val sceneObjects: () -> SceneObjectSystem) {
 
   fun add(id: Int, bp: MechBlueprint, spawn: SpawnPoint) {
     remove(id)
+    if (remotes.size >= MAX_REMOTES) return
     val avatar = PilotAvatar(sceneObjects)
     avatar.setColors(bp.paint)
     val mech = MechAssembler(sceneObjects)
@@ -75,6 +77,7 @@ class RemotePlayers(private val sceneObjects: () -> SceneObjectSystem) {
 
   /** A bot seen from a client. Bots are simulated on the host only; this is just its picture and its hit boxes. */
   fun addBot(id: Int, preset: Int, pose: Pose) {
+    if (id >= 0 || remotes.size >= MAX_REMOTES) return // bots have negative ids; a host cannot make us draw unlimited mechs
     val bp = BotPresets.get(preset).bp
     val mech = MechAssembler(sceneObjects)
     mech.build(bp, pose)

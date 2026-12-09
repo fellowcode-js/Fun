@@ -188,18 +188,21 @@ class Bot(
 
   /** How far this bot likes to stay from its target, from what it can still shoot. */
   private fun preferredRange(): Float {
-    var best = 0f
-    var n = 0
+    var weight = 0f
     var sum = 0f
+    var close = 0f
     for (s in weaponSlots()) {
       val p = bp.part(s) ?: continue
       if (p.stat("damage") <= 0f || lost(zoneOf(s))) continue
       val r = p.stat("range", 50f)
-      sum += r; n++; best = max(best, r)
+      val w = p.stat("damage") * p.stat("rate", 1f) * p.stat("pellets", 1f).coerceAtLeast(1f)
+      weight += w; sum += w * min(r, 120f)
+      if (r <= 8f) close += w
     }
-    if (n == 0) return 0f
-    val avg = sum / n
-    return if (best < 12f) 3.5f else (avg * 0.4f).coerceIn(10f, 55f)
+    if (weight <= 0f) return 0f
+    // a build that does a third or more of its damage with melee weapons fights up close
+    if (close >= weight * 0.3f) return 4.5f
+    return (sum / weight * 0.4f).coerceIn(10f, 55f)
   }
 
   private fun pickTarget() {
@@ -363,8 +366,9 @@ class Bot(
         val origin = pose.t.add(pose.q * m.pos)
         val dir = aim.sub(origin).norm()
         val homing = if (w.kind == "missile" || w.kind == "swarm") t else null
-        Combat.shots.fire(spec, origin, dir, shooter, homing)
-        onShot?.invoke(id, spec, origin, dir, homing?.id)
+        val shot = spec.copy(aimDist = aim.dist(origin))
+        Combat.shots.fire(shot, origin, dir, shooter, homing)
+        onShot?.invoke(id, shot, origin, dir, homing?.id)
       }
     }
   }

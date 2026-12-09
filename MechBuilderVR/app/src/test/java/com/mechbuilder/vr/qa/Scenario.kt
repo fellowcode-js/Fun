@@ -101,6 +101,7 @@ object Scenario {
     var kills = 0; var deaths = 0
     var botsStart = 0
     var foeFrac = 1.0
+    var peakLive = 0
     try {
       if (bp != null) BayState.blueprint = bp
       h.step()
@@ -122,6 +123,7 @@ object Scenario {
         val ms = (System.nanoTime() - t0) / 1e6
         maxMs = maxOf(maxMs, ms); sumMs += ms; steps++
         t += dt
+        peakLive = maxOf(peakLive, FakeEcs.live)
         if (++guard % 15 == 0) invariants(h, tag)
         if (GameState.stage == Stage.MATCH) sawMatch = true
         if (GameState.stage == Stage.MATCH) {
@@ -153,6 +155,8 @@ object Scenario {
       kotlin.runCatching { Qa.cover("zones-lost", "") }
       FakeEcs.writesAfterDestroy.let { }
       val created = FakeEcs.created
+      Qa.metric("perf.peakLive", maxOf(peakLive, Qa.metrics["perf.peakLive"]?.toInt() ?: 0).toDouble())
+      if (steps > 0) Qa.metric("perf.createdPerSecond.max", maxOf(Qa.metrics["perf.createdPerSecond.max"] ?: 0.0, created / maxOf(1.0, steps * 0.04)))
       h.close()
       System.gc()
       val rt = Runtime.getRuntime()

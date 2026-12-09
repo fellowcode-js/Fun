@@ -279,7 +279,7 @@ class GameSystem(
   private fun announceShot(shooterId: Int, spec: ShotSpec, origin: Vector3, dir: Vector3, homing: Int? = null) {
     if (!GameState.connected) return
     val j = JSONObject().put("t", "shot").put("k", spec.kind).put("o", vec(origin)).put("d", vec(dir)).put("g", spec.damage.toDouble()).put("r", spec.range.toDouble())
-        .put("a", spec.ammo.id).put("p", spec.pellets).put("s", spec.spread.toDouble()).put("v", spec.speed.toDouble()).put("c", spec.charge.toDouble())
+        .put("a", spec.ammo.id).put("p", spec.pellets).put("s", spec.spread.toDouble()).put("v", spec.speed.toDouble()).put("c", spec.charge.toDouble()).put("ad", spec.aimDist.toDouble())
     if (homing != null) j.put("h", homing)
     if (net.isHost) net.broadcast(j.put("id", shooterId)) else net.sendToHost(j)
   }
@@ -291,7 +291,7 @@ class GameSystem(
     val spec = ShotSpec(
         j.optString("k", "gun"), j.optDouble("g", 10.0).toFloat(), j.optDouble("r", 100.0).toFloat(), AmmoType.of(j.optString("a", "std")),
         j.optInt("p", 1).coerceIn(1, 16), j.optDouble("s", 0.0).toFloat().coerceIn(0f, 0.3f), j.optDouble("v", 1.0).toFloat().coerceIn(0.3f, 3f),
-        j.optDouble("c", 1.0).toFloat().coerceIn(0f, 1f),
+        j.optDouble("c", 1.0).toFloat().coerceIn(0f, 1f), j.optDouble("ad", 0.0).toFloat().coerceIn(0f, 400f),
     )
     Combat.shots.fire(spec, o, d, Shooter(id, teamOf(id)), homing)
   }

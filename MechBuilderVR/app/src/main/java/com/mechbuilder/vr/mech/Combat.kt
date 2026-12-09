@@ -167,7 +167,13 @@ class Projectiles {
       "mine" -> spawn(origin, d.mulf(22f).add(Vector3(0f, 5f, 0f)), 45f, Vector3(0.22f, 0.12f, 0.22f), Color4(1f, 0.25f, 0.15f, 1f), spec, who, damage, gravity = 14f, stretch = false)
       "plasma" -> spawn(origin, d.mulf(55f * spec.speed), range / 55f, Vector3(0.26f, 0.26f, 0.26f), cyan, spec, who, damage, stretch = false)
       "grenade" -> spawn(origin, d.mulf(38f * spec.speed).add(Vector3(0f, 6f, 0f)), 4f, Vector3(0.14f, 0.14f, 0.14f), Color4(0.7f, 1f, 0.3f, 1f), spec, who, damage, gravity = 14f, stretch = false)
-      "mortar" -> spawn(origin, Vector3(d.x * 30f, 42f, d.z * 30f), 8f, Vector3(0.2f, 0.2f, 0.2f), orange, spec, who, damage, gravity = 20f, stretch = false)
+      "mortar" -> {
+        // a lobbed shell: fixed 4.2 s flight, so the horizontal speed picks where it lands (at the aim point when known)
+        val hl = kotlin.math.hypot(d.x, d.z)
+        val hx = if (hl > 1e-3f) d.x / hl else 0f; val hz = if (hl > 1e-3f) d.z / hl else 1f
+        val reach = if (spec.aimDist > 0f) spec.aimDist.coerceIn(14f, minOf(range, 140f)) else 90f
+        spawn(origin, Vector3(hx * reach / 4.2f, 42f, hz * reach / 4.2f), 8f, Vector3(0.2f, 0.2f, 0.2f), orange, spec, who, damage, gravity = 20f, stretch = false)
+      }
       "scatter" -> repeat(maxOf(9, spec.pellets)) {
         spawn(origin, jitter(d, maxOf(0.11f, spec.spread)).mulf(120f * spec.speed), min(range, 55f) / 120f, Vector3(0.05f, 0.05f, 0.3f), yellow, spec, who, damage)
       }

@@ -374,18 +374,25 @@ object MechScript {
       "toggle" to 1..1, "approach" to 3..3,
   )
 
+  const val MAX_SOURCE = 12_000
+
   fun compile(src: String, names: ScriptNames? = null): Compiled {
+    if (src.length > MAX_SOURCE) return Compiled(null, ScriptError(1, "The script is too long ($MAX_SOURCE characters at most)."), emptyList())
     val program: Program
     try {
       program = Parser(lex(src)).parseProgram()
     } catch (e: ScriptError) {
       return Compiled(null, e, emptyList())
+    } catch (e: StackOverflowError) {
+      return Compiled(null, ScriptError(1, "Too many brackets inside each other."), emptyList())
     }
     val warnings = ArrayList<String>()
     try {
       if (names != null) Checker(program, names, warnings).run()
     } catch (e: ScriptError) {
       return Compiled(null, e, warnings)
+    } catch (e: StackOverflowError) {
+      return Compiled(null, ScriptError(1, "That expression is too long or too deeply nested."), warnings)
     }
     return Compiled(program, null, warnings)
   }

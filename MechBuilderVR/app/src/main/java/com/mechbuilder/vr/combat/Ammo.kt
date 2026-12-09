@@ -50,4 +50,5 @@ data class ShotSpec(
     val spread: Float = 0f,    // radians of random cone
     val speed: Float = 1f,     // projectile speed multiplier (barrel length, ammo)
     val charge: Float = 1f,    // 0..1 for charge weapons
+    val aimDist: Float = 0f,   // metres to the aim point; arcing shells (mortar) land there. 0 = unknown
 )

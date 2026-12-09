@@ -23,7 +23,7 @@ abstract class QaPlaythroughBase(private val shard: Int, private val shards: Int
     Qa.reset()
     com.mechbuilder.vr.mech.PartCatalog.load(ctx)
     Qa.expect("mode", Mode.entries.size); Qa.expect("map", GameState.MAPS.size); Qa.expect("skill", 3)
-    Qa.expect("style", PlayBot.Style.entries.size)
+    Qa.expect("style", PlayBot.Style.entries.size); Qa.expect("commands", 16)
     val rnd = Random(2024)
     var n = 0
     for (mode in Mode.entries) for (map in GameState.MAPS.map { it.first }) for (style in PlayBot.Style.entries) {

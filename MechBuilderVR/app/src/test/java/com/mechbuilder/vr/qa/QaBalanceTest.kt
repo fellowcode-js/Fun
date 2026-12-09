@@ -87,12 +87,15 @@ class QaBalanceTest {
       var bp = MechBlueprint().with(slot, part.id)
       if (slot == Slot.WEAPON_R && bp.part(Slot.ARM_R) == null) bp = bp.with(Slot.ARM_R, "arm_std")
       val me = MechBody(-50, 1, bp); me.pose = Pose(Vector3(0f, 0f, 0f), Quaternion(0f, 0f, 0f))
-      val dummy = MechBody(-51, 2, MechBlueprint()); dummy.pose = Pose(Vector3(0f, 0f, 30f)); dummy.authoritative = true
+      val melee = part.meta.optString("fire") == "melee"
+      val dist = if (melee) 4f else if (part.meta.optString("fire") == "mine") 15f else 30f
+      val dummy = MechBody(-51, 2, MechBlueprint()); dummy.pose = Pose(Vector3(0f, 0f, dist)); dummy.authoritative = true
       CombatWorld.add(dummy)
       val brain = MechBrain(); brain.body = me; brain.shooter = Shooter(-50, 1)
       brain.restart(bp)
       val asm = MechAssembler { sos }; asm.build(bp, me.pose)
       brain.aimPoint = dummy.aimPoint
+      brain.lockTarget = dummy // missiles and rockets need the gaze lock a pilot would have
       val startHp = dummy.total + dummy.shield
       val idx = when (slot) { Slot.WEAPON_R -> 1; Slot.SHOULDER_R -> 3; else -> 4 }
       var t = 0f; var fired = 0
@@ -110,7 +113,7 @@ class QaBalanceTest {
       dps[part.id] = rate
       Qa.cover("weapons", part.id)
       println("QA-WEAPON ${part.id} slot=$slot dealt=${"%.0f".format(dealt)} in ${"%.1f".format(t)}s dps=${"%.1f".format(rate)} dummyAlive=${dummy.alive}")
-      if (dealt <= 0.5f) Qa.report("weapon", 2, "weapon-no-damage:${part.id}", "${part.id} (${part.name}) dealt no damage to a dummy 30 m away in 20 s")
+      if (dealt <= 0.5f) Qa.report("weapon", 2, "weapon-no-damage:${part.id}", "${part.id} (${part.name}) dealt no damage to a dummy ${dist.toInt()} m away in 20 s")
       asm.destroy()
     }
     val vals = dps.filterValues { it > 0 }.values.sorted()

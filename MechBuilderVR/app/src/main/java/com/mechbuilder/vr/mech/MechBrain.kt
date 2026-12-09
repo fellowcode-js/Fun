@@ -4,6 +4,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.mechbuilder.vr.combat.MechBody
+import com.mechbuilder.vr.dist
 import com.mechbuilder.vr.combat.Magazine
 import com.mechbuilder.vr.combat.WeaponStats
 import com.mechbuilder.vr.combat.Zone
@@ -336,8 +337,9 @@ class MechBrain : ScriptHost {
       }
       val homes = w.kind == "missile" || w.kind == "swarm"
       val lock = if (homes && smart) lockTarget?.takeIf { it.alive } else null
-      Combat.shots.fire(spec, origin, dir, shooter, lock)
-      onShot?.invoke(spec, origin, dir, lock?.id)
+      val shot = if (aim != null) spec.copy(aimDist = aim.dist(origin)) else spec
+      Combat.shots.fire(shot, origin, dir, shooter, lock)
+      onShot?.invoke(shot, origin, dir, lock?.id)
     }
     if (muzzles.isNotEmpty()) com.mechbuilder.vr.Haptics.recoil(slot, part.stat("damage"))
   }

@@ -78,7 +78,7 @@ def main():
     peak = metrics.get("perf.peakLive", 0)
     if peak > 2500: s -= 4; notes.append(f"peak live entities {peak:.0f}")
     elif peak > 1500: s -= 2
-    churn = metrics.get("perf.createdPerSecond", 0)
+    churn = metrics.get("perf.createdPerSecond.max", 0)
     if churn > 400: s -= 3; notes.append(f"{churn:.0f} entities created per second")
     s -= 3 * len([x for x in f if x["cat"] == "perf"])
     score["performance"] = (max(0, s), 10)
