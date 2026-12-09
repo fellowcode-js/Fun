@@ -222,3 +222,10 @@ Nothing in Kotlin or the asset names changed. What changed:
 - GLB mesh floats are rounded to fewer mantissa bits so they deflate better: positions to ~0.3 mm or finer, normals ~0.02 degrees, UVs ~4e-6. Same format, same accessors, indices untouched.
 - Embedded texture JPEGs re-encoded (q75, terrain ring tiles q70, 4:2:0, progressive). Alpha PNG (`fx/blob_shadow.glb`) untouched.
 `modeling/shrink_glb.py` does the GLB part. Run it after rebuilding assets if you want the small versions again.
+
+## QA bot (headless playtester)
+`app/src/test/java/com/mechbuilder/vr/qa/` runs the REAL game logic (GameSystem, bots, combat, economy, scripts, net handlers) on the JVM under Robolectric, with the Spatial SDK's native entities faked (`FakeEcs`, `GameHarness`). `PlayBot` plays like a person and like a vandal: styles Hunter, Coward, AFK, Masher (all buttons at once), Griefer (shoots its own feet), Glitcher (tracking-loss teleports, NaN-ish poses), Menu tapper (random commands in any stage, bad map names, absurd bot counts) and Capturer. Around it: fuzzers for scripts, economy/pacing, blueprints and assembly, bundles, and hostile network messages; a bot-vs-bot duel league; and a per-weapon dummy test.
+
+Run: `qa/run_qa.sh` (same Gradle setup as a normal build; ~25 min, one test fork, 6 GB heap). It prints findings and a 100-point scorecard (`qa/score.py`): stability 30, rules/economy 15, balance 15, pacing 10, coverage 15, performance budget 10, build 5. Latest: **100/100**. The rubric is my own and only covers what a headless bot can observe; it says nothing about how the game feels in a headset.
+
+Bugs it found and that are fixed: entity/projectile leaks on repeated starts, flare flood, mortar shells ignoring aim distance, bot kiting forever, a Bruiser loadout that couldn't fire, an unplayable Gnat, a swarm pod that did nothing, rank pacing (Legend after 63 matches, now ~140), a 'dead' message trusting a client-supplied id, map-name path tricks, unbounded script source (stack overflow), start from the wrong stage, remote-player cap, and a slim-build keep-rules gap.
